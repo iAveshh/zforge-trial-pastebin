@@ -1,17 +1,15 @@
 # End to end, issue-170
 
-No acceptance criterion could be tried on the running app. The change adds a helper that nothing in the app calls.
+The app is running. Nothing in it uses the new helper, so no acceptance criterion can be tried against it.
 
-One smoke request was sent: `GET /` answered 200 with the home page. It shows the app runs, not that any criterion holds.
+Sent: `GET /`, which answered 200 with the home page. This only shows the app serves. It proves no criterion.
 
-| Criterion | Live result | Shown by |
+| Criterion | Tried on the app | Shown by |
 | --- | --- | --- |
-| 1 | not exercised | test "the empty string stays empty" |
-| 2 | not exercised | test "each escaped pipe becomes a pipe" |
-| 3 | not exercised | test "only the one backslash before a pipe is removed" |
-| 4 | not exercised | test "a backslash that is not before a pipe stays" |
-| 5 | not exercised | test "a backtick stays" |
-| 6 | not exercised | test "a simple name survives escaping and unescaping" |
-| 7 | not exercised | the six tests in `shared/test/unescapeTableCell.spec.ts` |
-
-zforge's own test run passed: 369 tests, exit 0.
+| 1 | no | test "the empty string stays empty" |
+| 2 | no | test "each escaped pipe becomes a pipe" |
+| 3 | no | test "only the one backslash before a pipe is removed" |
+| 4 | no | test "a backslash that is not before a pipe stays" |
+| 5 | no | test "a backtick stays" |
+| 6 | no | test "a simple name survives escaping and unescaping" |
+| 7 | no | `shared/test/unescapeTableCell.spec.ts` |
