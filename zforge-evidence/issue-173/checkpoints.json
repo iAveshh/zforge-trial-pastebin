@@ -26,5 +26,33 @@
     "summary": "Reviewer approved: the single task covers all six criteria, tests come first, the implementation matches the spec without trim or \\s, and there are no risky gaps. No changes to the plan.",
     "at": "2026-12-27T20:18:36.841Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this harness",
+    "summary": "",
+    "at": "2026-12-27T20:26:15.424Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: the code matches the spec, five tests cover criteria 1 to 5, recorded tests and checks pass, and the review and security notes agree with the diff.",
+    "at": "2026-12-27T20:26:32.495Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this harness",
+    "summary": "",
+    "at": "2026-12-27T20:26:44.888Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: evidence is complete, the change is a pure helper with no callers, no data or dependency change, and a revert rolls it back.",
+    "at": "2026-12-27T20:27:07.454Z",
+    "verdict": "approve"
   }
 ]
