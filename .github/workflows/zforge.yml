@@ -39,7 +39,8 @@ jobs:
   gate:
     if: (github.event_name == 'issues' && github.event.label.name == 'zforge' && github.event.sender.type != 'Bot') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.sender.type != 'Bot' && (github.event.action == 'synchronize' || startsWith(github.event.label.name, 'zforge:'))) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.sender.type != 'Bot' && startsWith(github.event.comment.body, '/zforge') && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) || (github.event_name == 'pull_request_review_comment' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'zforge/') && github.event.sender.type != 'Bot' && github.event.comment.in_reply_to_id && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.sender.type != 'Bot' && startsWith(github.event.comment.body, '/decide ') && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) || (github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.sender.type != 'Bot' && startsWith(github.event.comment.body, '/dismiss ') && (github.event.comment.author_association == 'OWNER' || github.event.comment.author_association == 'MEMBER' || github.event.comment.author_association == 'COLLABORATOR')) || (github.event_name == 'workflow_dispatch')
     permissions:
-      pull-requests: read
+      issues: write
+      pull-requests: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -51,6 +52,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          COMMENT_ID: ${{ github.event.comment.id }}
           GH_TOKEN: ${{ github.token }}
           DISPATCH_CHANGE: ${{ github.event.inputs.change }}
         run: |
@@ -77,6 +79,10 @@ jobs:
           esac
           if [[ "$REF" =~ $BRANCH_RE ]]; then
             echo "change=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+            if [[ "$EVENT_NAME" == *_comment && "${COMMENT_ID:-}" =~ $NUM_RE ]]; then
+              C=pulls; [ "$EVENT_NAME" != issue_comment ] || C=issues
+              timeout 20 gh api -X POST "repos/$GITHUB_REPOSITORY/$C/comments/$COMMENT_ID/reactions" -f content=eyes > /dev/null || echo "::warning::no reaction on the comment"
+            fi
           else
             echo "::notice::this event belongs to no zforge change; nothing is run"
           fi
@@ -132,8 +138,8 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 9f68563e6fa6f9c8566c85c3a4548b58b97d66f364b173138e4a2ae09577eab9
-          ZFORGE_PRELUDE: e409bcd48a5b0a25546dd0a7915e3f016142cd0252121d1928412f5808af5b88
+          ZFORGE_COMMANDS: 0a92cbda295f74296231e6c3ab175c9ed5a2fe19e0320bdc4e89bfc19b2c4ea4
+          ZFORGE_PRELUDE: 102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -836,139 +842,26 @@ jobs:
           R="$(node $RUNNER_TEMP/zforge-trusted.mjs stale-labels $D)" || R="$D"
           for d in $R; do gh pr edit "$PR" --remove-label "zforge:$d-approved" || echo "::notice::label zforge:$d-approved not removed (absent?)"; done
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
-      - id: deps
-        name: Install dependencies (no secrets, isolated from later steps)
-        if: env.ZFORGE_SKIP != '1'
-        run: |
-          set -euo pipefail
-          if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
-            echo "::error::trusted tool paths are missing (the config step resolves them)"
-            exit 1
-          fi
-          export PATH="$ZFORGE_TRUSTED_PATH"
-          if [ "$(sha256sum -- "$ZFORGE_GH" "$ZFORGE_GIT" "$ZFORGE_NODE" | cut -d' ' -f1 | tr '\n' ' ')" != "${ZFORGE_TOOL_SUMS:-}" ]; then
-            echo "::error::a trusted tool binary (gh, git or node) changed since the config step; refusing"
-            exit 1
-          fi
-          DIRTY_GH=""
-          DIRTY_GIT=""
-          DIRTY_NODE=""
-          tools_dirty() {
-            DIRTY_GH=1
-            DIRTY_GIT=1
-            DIRTY_NODE=1
-          }
-          tool_ok() {
-            local v="DIRTY_$1" p i
-            [ -n "${!v:-}" ] || return 0
-            case "$1" in GH) p="$ZFORGE_GH" i=1 ;; GIT) p="$ZFORGE_GIT" i=2 ;; *) p="$ZFORGE_NODE" i=3 ;; esac
-            if [ "$(sha256sum -- "$p" | cut -d' ' -f1)" != "$(printf '%s' "$ZFORGE_TOOL_SUMS" | cut -d' ' -f"$i")" ]; then
-              echo "::error::a trusted tool binary (gh, git or node) changed during this step; refusing"
-              exit 1
-            fi
-            printf -v "$v" '%s' ""
-          }
-          gh() {
-            tool_ok GH
-            "$ZFORGE_GH" "$@"
-          }
-          git() {
-            tool_ok GIT
-            tool_ok GH
-            if [ -n "${NET_LIMIT:-}" ]; then timeout -k 5 "$NET_LIMIT" "$ZFORGE_GIT" "$@"; else "$ZFORGE_GIT" "$@"; fi
-          }
-          node() {
-            tool_ok NODE
-            tool_ok GIT
-            tool_ok GH
-            "$ZFORGE_NODE" "$@"
-          }
-          RF_VARS=(GITHUB_ENV GITHUB_PATH GITHUB_OUTPUT GITHUB_STEP_SUMMARY)
-          declare -A RF_SNAP=()
-          rf_snap() {
-            local v p
-            for v in "${RF_VARS[@]}"; do
-              p="${!v:-}"
-              if [ -n "$p" ] && [ -f "$p" ] && [ ! -L "$p" ]; then RF_SNAP[$v]="$(cat -- "$p"; echo x)"; else RF_SNAP[$v]="x"; fi
-            done
-          }
-          rf_restore() {
-            local v p was changed=0
-            for v in "${RF_VARS[@]}"; do
-              p="${!v:-}"
-              [ -n "$p" ] || continue
-              was="${RF_SNAP[$v]-x}"
-              if [ -L "$p" ] || { [ -e "$p" ] && [ ! -f "$p" ]; }; then changed=1
-              elif [ "$v" != GITHUB_STEP_SUMMARY ] && [ "$(cat -- "$p" 2> /dev/null; echo x)" != "$was" ]; then changed=1; fi
-              rm -f -- "$p"
-              printf '%s' "${was%x}" > "$p"
-            done
-            if [ "$changed" -ne 0 ]; then echo "::warning::untrusted code wrote to the runner command files; they were restored"; fi
-            return "$changed"
-          }
-          EVH="$(mktemp -d "$RUNNER_TEMP/evhold.XXXXXX")"
-          if [ -e zforge-evidence ] || [ -L zforge-evidence ]; then mv -T -- zforge-evidence "$EVH/fe"; fi
-          chmod 000 "$EVH"
-          rf_snap
-          set +e
-          env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STEP_SUMMARY -u GITHUB_STATE -u BASH_ENV -u ENV setsid env PATH="${ZFORGE_STACK_PATH:-$PATH}" npx --yes pnpm@10 install --frozen-lockfile < /dev/null &
-          pid=$!
-          wait "$pid"
-          rc=$?
-          set -e
-          for n in 1 2 3; do
-            pkill -KILL -s "$pid" 2> /dev/null || true
-            sleep 0.2
-            if ! pgrep -s "$pid" > /dev/null 2>&1; then break; fi
-          done
-          if pgrep -s "$pid" > /dev/null 2>&1; then echo "::error::processes of the install survived"; rc=1; fi
-          rf_restore || true
-          chmod 700 "$EVH"
-          rm -rf -- zforge-evidence 2> /dev/null || true
-          if [ -e zforge-evidence ] || [ -L zforge-evidence ]; then
-            echo "::error::could not remove the zforge-evidence/ the install created while the evidence folder was hidden; failing closed"
-            exit 1
-          fi
-          if [ -e "$EVH/fe" ] || [ -L "$EVH/fe" ]; then mv -T -- "$EVH/fe" zforge-evidence; fi
-          rmdir -- "$EVH"
-          exit "$rc"
-        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
-      - id: harness
-        name: Run the zforge harness
-        if: env.ZFORGE_SKIP != '1'
+      - id: net
+        name: Set up the network limit (trusted, before any repository code)
+        if: env.ZFORGE_SKIP != '1' && env.ZFORGE_MERGE_RUN != '1'
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           ZFORGE_CONFIG: ${{ runner.temp }}/zforge.yaml
           ZFORGE_STATE_DIR: ${{ runner.temp }}
           ZFORGE_TICKET: ${{ runner.temp }}/ticket.md
-          ZFORGE_SIGN_IN: 32738ed3a484016f090df536a9c3e3f4921b22336f66bd6847ce5025d4ea4934
-          ZFORGE_CREDENTIAL_ENV: CLAUDE_CODE_OAUTH_TOKEN
-          ZFORGE_CI: "1"
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ env.ZFORGE_LOCAL != '1' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
-          CLAUDE_CODE_DISABLE_CRON: "1"
-          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
-          CLAUDE_CODE_DISABLE_ADVISOR_TOOL: "1"
-          ZFORGE_PLAYWRIGHT_DIR: ${{ runner.temp }}/zforge-tools/node_modules/playwright
-          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/zforge-tools/browsers
-          ZFORGE_ANSWER_RUN: ${{ github.event_name == 'pull_request_review_comment' || (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/decide ')) }}
-          ZFORGE_DISMISS_RUN: ${{ github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/dismiss ') }}
-          ZFORGE_TURN: ${{ github.event.inputs.turn }}
-          ZFORGE_VERIFIED_SIG: ${{ github.event.inputs.verified }}
-          ZFORGE_DB_HOST: localhost
-          ZFORGE_DB_PORT: "5432"
-          ZFORGE_DB_URL: postgres://postgres:postgres@localhost:5432/postgres
-          ZFORGE_EVENTS_FIRESTORE_HOST: localhost:8086
-          ZFORGE_EVENTS_PROJECT: zforge-local
-          ZFORGE_EVENTS_PUBSUB_HOST: localhost:8085
-          ZFORGE_ENV_NAMES: ZFORGE_DB_HOST ZFORGE_DB_PORT ZFORGE_DB_URL ZFORGE_EVENTS_FIRESTORE_HOST ZFORGE_EVENTS_PROJECT ZFORGE_EVENTS_PUBSUB_HOST
+          ZFORGE_NET_MODE: report
+          ZFORGE_NET_DEPS: registry.npmjs.org
+          ZFORGE_NET_TESTS: ""
+          ZFORGE_NET_AGENT: api.anthropic.com github.com api.github.com
         run: |
           set -euo pipefail
-          PROJECT_COMMANDS='"npm run test:factory", "npm run check:factory", "npx --yes pnpm@10 install --frozen-lockfile"'
-          [ "${ZFORGE_LOCAL:-0}" = 1 ] || [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || { echo "::error::secret CLAUDE_CODE_OAUTH_TOKEN is empty: set it under Settings > Secrets and variables > Actions"; exit 1; }
-          FORMAT_NOTE=' Formatting: zforge formats the change'\''s files after the build and verify runs; do not plan a formatting step, and do not list formatting as unverified. Local services: the tests run with these variables set: ZFORGE_DB_HOST, ZFORGE_DB_PORT, ZFORGE_DB_URL, ZFORGE_EVENTS_FIRESTORE_HOST, ZFORGE_EVENTS_PROJECT, ZFORGE_EVENTS_PUBSUB_HOST. Read them from the environment; do not start services yourself and do not hard-code their values.'
-          FX_AI=1
-          TRUSTED_RECORDS=(ticket.md baseline.json cost.json ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json)
+          PROJECT_COMMANDS=''
+          FORMAT_NOTE=''
+          FX_AI=""
+          FX_NET=1
+          TRUSTED_RECORDS=(ticket.md baseline.json cost.json network.json)
           if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
             echo "::error::trusted tool paths are missing (the config step resolves them)"
             exit 1
@@ -1012,7 +905,188 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "e409bcd48a5b0a25546dd0a7915e3f016142cd0252121d1928412f5808af5b88" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1" ]; then
+            echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
+            exit 1
+          fi
+          eval "$FX_PRELUDE"
+          unset FX_PRELUDE
+
+          net_setup
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: deps
+        name: Install dependencies (as zforge-code; this step holds the job token, the install never gets it; isolated from later steps)
+        if: env.ZFORGE_SKIP != '1' && env.ZFORGE_MERGE_RUN != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ZFORGE_CONFIG: ${{ runner.temp }}/zforge.yaml
+          ZFORGE_STATE_DIR: ${{ runner.temp }}
+          ZFORGE_TICKET: ${{ runner.temp }}/ticket.md
+        run: |
+          set -euo pipefail
+          PROJECT_COMMANDS=''
+          FORMAT_NOTE=''
+          FX_AI=""
+          FX_NET=1
+          TRUSTED_RECORDS=(ticket.md baseline.json cost.json network.json)
+          if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
+            echo "::error::trusted tool paths are missing (the config step resolves them)"
+            exit 1
+          fi
+          export PATH="$ZFORGE_TRUSTED_PATH"
+          if [ "$(sha256sum -- "$ZFORGE_GH" "$ZFORGE_GIT" "$ZFORGE_NODE" | cut -d' ' -f1 | tr '\n' ' ')" != "${ZFORGE_TOOL_SUMS:-}" ]; then
+            echo "::error::a trusted tool binary (gh, git or node) changed since the config step; refusing"
+            exit 1
+          fi
+          DIRTY_GH=""
+          DIRTY_GIT=""
+          DIRTY_NODE=""
+          tools_dirty() {
+            DIRTY_GH=1
+            DIRTY_GIT=1
+            DIRTY_NODE=1
+          }
+          tool_ok() {
+            local v="DIRTY_$1" p i
+            [ -n "${!v:-}" ] || return 0
+            case "$1" in GH) p="$ZFORGE_GH" i=1 ;; GIT) p="$ZFORGE_GIT" i=2 ;; *) p="$ZFORGE_NODE" i=3 ;; esac
+            if [ "$(sha256sum -- "$p" | cut -d' ' -f1)" != "$(printf '%s' "$ZFORGE_TOOL_SUMS" | cut -d' ' -f"$i")" ]; then
+              echo "::error::a trusted tool binary (gh, git or node) changed during this step; refusing"
+              exit 1
+            fi
+            printf -v "$v" '%s' ""
+          }
+          gh() {
+            tool_ok GH
+            "$ZFORGE_GH" "$@"
+          }
+          git() {
+            tool_ok GIT
+            tool_ok GH
+            if [ -n "${NET_LIMIT:-}" ]; then timeout -k 5 "$NET_LIMIT" "$ZFORGE_GIT" "$@"; else "$ZFORGE_GIT" "$@"; fi
+          }
+          node() {
+            tool_ok NODE
+            tool_ok GIT
+            tool_ok GH
+            "$ZFORGE_NODE" "$@"
+          }
+          FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1" ]; then
+            echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
+            exit 1
+          fi
+          eval "$FX_PRELUDE"
+          unset FX_PRELUDE
+
+          EVH="$(mktemp -d "$RUNNER_TEMP/evhold.XXXXXX")"
+          if [ -e zforge-evidence ] || [ -L zforge-evidence ]; then mv -T -- zforge-evidence "$EVH/fe"; fi
+          chmod 000 "$EVH"
+          out_dir
+          rf_snap
+          net_begin deps
+          set +e
+          ( unset GH_TOKEN GITHUB_TOKEN; tcli run-tests --install --change "$ID" --evidence-dir "$OUT_DIR" --config "$ZFORGE_CONFIG" "${NET_ARGS[@]}" < /dev/null ) &
+          pid=$!
+          wait "$pid"
+          rc=$?
+          set -e
+          net_end
+          tools_dirty
+          rf_restore || true
+          chmod 700 "$EVH"
+          rm -rf -- zforge-evidence 2> /dev/null || true
+          if [ -e zforge-evidence ] || [ -L zforge-evidence ]; then
+            echo "::error::could not remove the zforge-evidence/ the install created while the evidence folder was hidden; failing closed"
+            exit 1
+          fi
+          if [ -e "$EVH/fe" ] || [ -L "$EVH/fe" ]; then mv -T -- "$EVH/fe" zforge-evidence; fi
+          rmdir -- "$EVH"
+          net_report "${STAGE:-run}" deps proxy
+          exit "$rc"
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: harness
+        name: Run the zforge harness
+        if: env.ZFORGE_SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ZFORGE_CONFIG: ${{ runner.temp }}/zforge.yaml
+          ZFORGE_STATE_DIR: ${{ runner.temp }}
+          ZFORGE_TICKET: ${{ runner.temp }}/ticket.md
+          ZFORGE_SIGN_IN: 32738ed3a484016f090df536a9c3e3f4921b22336f66bd6847ce5025d4ea4934
+          ZFORGE_CREDENTIAL_ENV: CLAUDE_CODE_OAUTH_TOKEN
+          ZFORGE_CI: "1"
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ env.ZFORGE_LOCAL != '1' && secrets.CLAUDE_CODE_OAUTH_TOKEN || '' }}
+          CLAUDE_CODE_DISABLE_CRON: "1"
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+          CLAUDE_CODE_DISABLE_ADVISOR_TOOL: "1"
+          ZFORGE_PLAYWRIGHT_DIR: ${{ runner.temp }}/zforge-tools/node_modules/playwright
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/zforge-tools/browsers
+          ZFORGE_ANSWER_RUN: ${{ github.event_name == 'pull_request_review_comment' || (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/decide ')) }}
+          ZFORGE_DISMISS_RUN: ${{ github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/dismiss ') }}
+          ZFORGE_TURN: ${{ github.event.inputs.turn }}
+          ZFORGE_VERIFIED_SIG: ${{ github.event.inputs.verified }}
+          ZFORGE_DB_HOST: localhost
+          ZFORGE_DB_PORT: "5432"
+          ZFORGE_DB_URL: postgres://postgres:postgres@localhost:5432/postgres
+          ZFORGE_EVENTS_FIRESTORE_HOST: localhost:8086
+          ZFORGE_EVENTS_PROJECT: zforge-local
+          ZFORGE_EVENTS_PUBSUB_HOST: localhost:8085
+          ZFORGE_ENV_NAMES: ZFORGE_DB_HOST ZFORGE_DB_PORT ZFORGE_DB_URL ZFORGE_EVENTS_FIRESTORE_HOST ZFORGE_EVENTS_PROJECT ZFORGE_EVENTS_PUBSUB_HOST
+        run: |
+          set -euo pipefail
+          PROJECT_COMMANDS='"npm run test:factory", "npm run check:factory", "npx --yes pnpm@10 install --frozen-lockfile"'
+          [ "${ZFORGE_LOCAL:-0}" = 1 ] || [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || { echo "::error::secret CLAUDE_CODE_OAUTH_TOKEN is empty: set it under Settings > Secrets and variables > Actions"; exit 1; }
+          FORMAT_NOTE=' Formatting: zforge formats the change'\''s files after the build and verify runs; do not plan a formatting step, and do not list formatting as unverified. Local services: the tests run with these variables set: ZFORGE_DB_HOST, ZFORGE_DB_PORT, ZFORGE_DB_URL, ZFORGE_EVENTS_FIRESTORE_HOST, ZFORGE_EVENTS_PROJECT, ZFORGE_EVENTS_PUBSUB_HOST. Read them from the environment; do not start services yourself and do not hard-code their values.'
+          FX_AI=1
+          FX_NET=1
+          TRUSTED_RECORDS=(ticket.md baseline.json cost.json ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json network.json)
+          if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
+            echo "::error::trusted tool paths are missing (the config step resolves them)"
+            exit 1
+          fi
+          export PATH="$ZFORGE_TRUSTED_PATH"
+          if [ "$(sha256sum -- "$ZFORGE_GH" "$ZFORGE_GIT" "$ZFORGE_NODE" | cut -d' ' -f1 | tr '\n' ' ')" != "${ZFORGE_TOOL_SUMS:-}" ]; then
+            echo "::error::a trusted tool binary (gh, git or node) changed since the config step; refusing"
+            exit 1
+          fi
+          DIRTY_GH=""
+          DIRTY_GIT=""
+          DIRTY_NODE=""
+          tools_dirty() {
+            DIRTY_GH=1
+            DIRTY_GIT=1
+            DIRTY_NODE=1
+          }
+          tool_ok() {
+            local v="DIRTY_$1" p i
+            [ -n "${!v:-}" ] || return 0
+            case "$1" in GH) p="$ZFORGE_GH" i=1 ;; GIT) p="$ZFORGE_GIT" i=2 ;; *) p="$ZFORGE_NODE" i=3 ;; esac
+            if [ "$(sha256sum -- "$p" | cut -d' ' -f1)" != "$(printf '%s' "$ZFORGE_TOOL_SUMS" | cut -d' ' -f"$i")" ]; then
+              echo "::error::a trusted tool binary (gh, git or node) changed during this step; refusing"
+              exit 1
+            fi
+            printf -v "$v" '%s' ""
+          }
+          gh() {
+            tool_ok GH
+            "$ZFORGE_GH" "$@"
+          }
+          git() {
+            tool_ok GIT
+            tool_ok GH
+            if [ -n "${NET_LIMIT:-}" ]; then timeout -k 5 "$NET_LIMIT" "$ZFORGE_GIT" "$@"; else "$ZFORGE_GIT" "$@"; fi
+          }
+          node() {
+            tool_ok NODE
+            tool_ok GIT
+            tool_ok GH
+            "$ZFORGE_NODE" "$@"
+          }
+          FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1089,11 +1163,14 @@ jobs:
               return 0
             fi
             rf_snap
+            net_begin format
             for _zforge_n in GH_TOKEN GITHUB_TOKEN ${UNSET_FOR_TESTS:-}; do printf '%s\0' "${!_zforge_n:-}"; done |
-              ( unset GH_TOKEN GITHUB_TOKEN ${UNSET_FOR_TESTS:-}; tcli run-format --config "$ZFORGE_CONFIG" --tree-file "$d/tree" --changed-file "$d/changed" --protected-file "$d/protected" --keep-out "$d/keep" --message-out "$d/msg" --redact-fd 3 3<&0 < /dev/null ) || rc=1
+              ( unset GH_TOKEN GITHUB_TOKEN ${UNSET_FOR_TESTS:-}; tcli run-format --config "$ZFORGE_CONFIG" "${NET_ARGS[@]}" --tree-file "$d/tree" --changed-file "$d/changed" --protected-file "$d/protected" --keep-out "$d/keep" --message-out "$d/msg" --redact-fd 3 3<&0 < /dev/null ) || rc=1
+            net_end
             tools_dirty
             rf_restore || true
             unhide_evidence || { echo "::error::could not put the evidence folder back"; exit 1; }
+            net_report "${STAGE:-run}" format proxy
             if [ "$rc" -ne 0 ] || [ ! -f "$d/keep" ]; then
               echo "::warning::the format command failed or timed out (see its output above); nothing was formatted, and the run goes on with the unformatted code"
             elif worktree_code_is "$RTIP"; then
@@ -1137,25 +1214,6 @@ jobs:
             AGENT=("$p")
             IFS= read -r -n 128 l < "$p" 2> /dev/null || true
             case "$l" in '#!'*node*) tool_ok NODE; AGENT=("$ZFORGE_NODE" "$p") ;; esac
-          }
-          work_close() {
-            if [ -d zforge-work ] && [ ! -L zforge-work ]; then find zforge-work -type d -exec chmod u+rwx {} \; 2> /dev/null || true; fi
-            rm -rf -- zforge-work
-          }
-          work_open() {
-            if [ -n "$(tgit ls-tree --name-only HEAD -- zforge-work)" ]; then
-              stopped "\`zforge-work/\` is tracked by git" "remove it from \`zforge/$ID\` (and from \`$DEFAULT_BRANCH\`), then comment \`/zforge\`." "The folder is reserved for a run's temporary files. The agent was not run. [run log]($RUN_URL)"
-              return 1
-            fi
-            if ! { work_close && mkdir zforge-work && printf '*\n' > zforge-work/.gitignore && cp -- "$ZFORGE_TICKET" zforge-work/ticket.md \
-              && { [ ! -f "$RUNNER_TEMP/feature.md" ] || cp -- "$RUNNER_TEMP/feature.md" zforge-work/feature.md; }; }; then
-              stopped "it could not prepare its work folder \`zforge-work/\`" "$(try_again)" "The agent was not run."
-              return 1
-            fi
-            if ! tgit diff --name-only --no-renames "$BASE_SHA...HEAD" -- . ':(exclude)zforge-evidence' > zforge-work/changed-files.txt; then
-              stopped "it could not list the files this change touches" "$(try_again)" "The agent was not run."
-              return 1
-            fi
           }
           say_post() {
             [ -n "$SAY" ] || return 0
@@ -1269,24 +1327,24 @@ jobs:
           }
           review_e2e() {
             local so rc=0
-            so="$(tcli review e2e start)" || rc=$?
+            so="$(tcli review e2e start "${REVIEW_AS[@]}")" || rc=$?
             [ -z "$so" ] || printf '%s\n' "$so"
             if [ "$rc" -ne 0 ]; then echo "::warning::the app could not be started"
             elif [ "$(printf '%s\n' "$so" | tail -n 1)" = app-started=no ]; then
               REVIEW_APP_STARTED=no
               REVIEW_START_FINDING="$(printf '%s\n' "$so" | sed -n 's/^start-finding=//p' | head -n 1)"
             fi
-            if [ -f zforge-work/e2e/app.pid ] && [ ! -L zforge-work/e2e/app.pid ]; then cp -- zforge-work/e2e/app.pid "$RD/app.pid"; fi
+            local o
+            mkdir -p zforge-work/e2e || true
+            for o in app.log command.txt; do
+              rm -f -- "zforge-work/e2e/$o"
+              if [ -f "$RD/app/$o" ] && [ ! -L "$RD/app/$o" ]; then ln -T -- "$RD/app/$o" "zforge-work/e2e/$o" 2> /dev/null || cp -- "$RD/app/$o" "zforge-work/e2e/$o" || true; fi
+            done
             tools_dirty
           }
           review_take() {
             local w=zforge-work/review f pid
             unset ZFORGE_REVIEW_LOG
-            if [ "$1" = ai-review ] && [ -f "$RD/app.pid" ]; then
-              pid="$(head -c 32 -- "$RD/app.pid")"
-              pid="${pid//[^0-9]/}"
-              if [[ "$pid" =~ ^[1-9][0-9]{0,9}$ ]] && [ "$pid" -gt 1 ]; then kill_session "$pid" || return 1; fi
-            fi
             if [ -L zforge-work ]; then return 0; fi
             if [ "$1" = ai-review ] && [ -d zforge-work/e2e ] && [ ! -L zforge-work/e2e ]; then
               mkdir -p -- "$RD/shots" || return 1
@@ -1408,16 +1466,19 @@ jobs:
             ZFORGE_PROMPT="Run the $skill skill for change $ID. Stage: $stage. Do this stage, then end. Never wait, poll or schedule anything: a person's approval starts a new run. Pull request: ${PR:-none}. Tier: $TIER. Ticket file: zforge-work/ticket.md. Put temporary and draft files in zforge-work/ (removed after the run). Facts: $FACTS. Shell rules: only listed commands are allowed. Run one command per shell call, as the skill writes it, with no ; && || or pipes, and read files with your file tools. A denied call means that command line is not allowed; it does not mean the shell is unavailable, so run the allowed commands one at a time. Apart from the git, gh and zforge CLI commands the skill writes, the only project commands you may run are: $PROJECT_COMMANDS. The plan and the build must not rely on any other project command, such as another package script or tool.$FORMAT_NOTE${CMD_NOTE:-}${RUN_NOTE:-}$PNOTE"
             if [ "$stage" = verify ]; then ZFORGE_PROMPT="$ZFORGE_PROMPT Test results: test-output.txt and test-result.json on disk are from before this run. After this run zforge runs the tests again on the final code, overwrites both files and holds the change when they fail. So their age, or that they are from before a merge of the default branch, is no reason to say STOP or to raise concerns; a failing result that is still true of the present code is. Tell this to whoever you ask at a checkpoint."; fi
             if [ -n "${TURN_ON:-}" ] && { [ "$stage" = verify ] || [ "$stage" = ai-review ]; }; then ZFORGE_PROMPT="$ZFORGE_PROMPT${TURN_NOTE:-}"; fi
+            net_prompt
             if [ "$stage" = ai-review ] || [ "$stage" = ai-fix ]; then
               RD="$RUNS/review-$ITER"
               rm -rf -- "$RD"
               mkdir -p -- "$RD"
+              chmod 700 -- "$RD" || return 1
             fi
             if [ "$stage" = ai-review ]; then review_open || return 1; fi
             if [ "$stage" = ai-fix ]; then
               FIX_CODE="$TIP_CODE"
               FIX_REPLIES="$(cat -- "$EV/ai-review-replies.json" 2> /dev/null || true)"
             fi
+            net_agent_begin "$stage" || return 1
             rf_snap
             REWIND_PENDING=1
             if [ "$stage" = ai-review ]; then review_e2e; fi
@@ -1425,15 +1486,16 @@ jobs:
             began=$SECONDS
             set +e
             if [ "$stage" = ai-review ]; then
-              setsid timeout -k 30 "$HARNESS_TIMEOUT" env -u GH_TOKEN -u GITHUB_TOKEN GIT_CONFIG_GLOBAL=/dev/null "${REVIEW_CMD[@]}" > "$result" &
+              setsid timeout -k 30 "$HARNESS_TIMEOUT" env -u GH_TOKEN -u GITHUB_TOKEN GIT_CONFIG_GLOBAL=/dev/null "${REVIEW_ENV[@]}" "${REVIEW_CMD[@]}" > "$result" &
             else
-              setsid timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(npm run test:factory *),Bash(npm run check:factory *),Bash(npx --yes pnpm@10 install --frozen-lockfile *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} > "$result" &
+              "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(npm run test:factory *),Bash(npm run check:factory *),Bash(npx --yes pnpm@10 install --frozen-lockfile *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} > "$result" &
             fi
             pid=$!
             wait "$pid"
             rc=$?
             set -e
             ran=$((SECONDS - began))
+            net_agent_end "$stage" || viol=1
             kill_session "$pid" || viol=1
             if [ "$stage" != ai-review ]; then say_take; fi
             if [ "$stage" = ai-fix ]; then answers_take; fi
@@ -1445,7 +1507,9 @@ jobs:
             extract_trusted || viol=1
             records_restore || viol=1
             say_post
+            net_agent_report "$stage"
             if [ "$stage" = ai-review ] && [ "$viol" -eq 0 ]; then review_check || viol=1; fi
+            if [ "$stage" = ai-review ] && [ "$viol" -eq 0 ]; then net_review_report; fi
             if [ "$rc" -ne 0 ]; then bad=1; fi
             if ! node -e 'const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}o=o.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));const r=o.filter((x)=>x.type==="result"&&typeof x.subtype==="string").slice(-1);if(r.length)o=r;if(o.length===0||o.some((x)=>x.is_error===true||x.type==="error"||x.level==="error"||x.status==="error"||(typeof x.error==="string"&&x.error!=="")||(typeof x.error==="object"&&x.error!==null)))process.exit(1)' "$result" 2> /dev/null; then bad=1; fi
             if [ "$bad" -ne 0 ]; then
@@ -2955,8 +3019,8 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 9f68563e6fa6f9c8566c85c3a4548b58b97d66f364b173138e4a2ae09577eab9
-          ZFORGE_PRELUDE: e409bcd48a5b0a25546dd0a7915e3f016142cd0252121d1928412f5808af5b88
+          ZFORGE_COMMANDS: 0a92cbda295f74296231e6c3ab175c9ed5a2fe19e0320bdc4e89bfc19b2c4ea4
+          ZFORGE_PRELUDE: 102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -3532,12 +3596,17 @@ jobs:
           ZFORGE_CI: "1"
           ZFORGE_VERIFIED_CODE: ${{ needs.run.outputs.code }}
           ZFORGE_JOB_ENVIRONMENT: staging
+          ZFORGE_NET_MODE: report
+          ZFORGE_NET_DEPS: registry.npmjs.org
+          ZFORGE_NET_TESTS: ""
+          ZFORGE_NET_AGENT: api.anthropic.com github.com api.github.com
         run: |
           set -euo pipefail
           PROJECT_COMMANDS=''
           FORMAT_NOTE=''
           FX_AI=1
-          TRUSTED_RECORDS=(ticket.md baseline.json cost.json ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json)
+          FX_NET=1
+          TRUSTED_RECORDS=(ticket.md baseline.json cost.json ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json network.json)
           if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
             echo "::error::trusted tool paths are missing (the config step resolves them)"
             exit 1
@@ -3581,7 +3650,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "e409bcd48a5b0a25546dd0a7915e3f016142cd0252121d1928412f5808af5b88" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3640,6 +3709,7 @@ jobs:
           else
             echo "need_agent=1" >> "$GITHUB_OUTPUT"
           fi
+          net_setup
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: harness
         name: Run the zforge harness
@@ -3670,7 +3740,8 @@ jobs:
           [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || { echo "::error::secret CLAUDE_CODE_OAUTH_TOKEN is empty: set it under Settings > Secrets and variables > Actions"; exit 1; }
           FORMAT_NOTE=' Local services: the tests run with these variables set: ZFORGE_DB_HOST, ZFORGE_DB_PORT, ZFORGE_DB_URL, ZFORGE_EVENTS_FIRESTORE_HOST, ZFORGE_EVENTS_PROJECT, ZFORGE_EVENTS_PUBSUB_HOST. Read them from the environment; do not start services yourself and do not hard-code their values.'
           FX_AI=1
-          TRUSTED_RECORDS=(ticket.md baseline.json cost.json ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json)
+          FX_NET=1
+          TRUSTED_RECORDS=(ticket.md baseline.json cost.json ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json network.json)
           if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
             echo "::error::trusted tool paths are missing (the config step resolves them)"
             exit 1
@@ -3714,7 +3785,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "e409bcd48a5b0a25546dd0a7915e3f016142cd0252121d1928412f5808af5b88" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3726,25 +3797,6 @@ jobs:
             AGENT=("$p")
             IFS= read -r -n 128 l < "$p" 2> /dev/null || true
             case "$l" in '#!'*node*) tool_ok NODE; AGENT=("$ZFORGE_NODE" "$p") ;; esac
-          }
-          work_close() {
-            if [ -d zforge-work ] && [ ! -L zforge-work ]; then find zforge-work -type d -exec chmod u+rwx {} \; 2> /dev/null || true; fi
-            rm -rf -- zforge-work
-          }
-          work_open() {
-            if [ -n "$(tgit ls-tree --name-only HEAD -- zforge-work)" ]; then
-              stopped "\`zforge-work/\` is tracked by git" "remove it from \`zforge/$ID\` (and from \`$DEFAULT_BRANCH\`), then comment \`/zforge\`." "The folder is reserved for a run's temporary files. The agent was not run. [run log]($RUN_URL)"
-              return 1
-            fi
-            if ! { work_close && mkdir zforge-work && printf '*\n' > zforge-work/.gitignore && cp -- "$ZFORGE_TICKET" zforge-work/ticket.md \
-              && { [ ! -f "$RUNNER_TEMP/feature.md" ] || cp -- "$RUNNER_TEMP/feature.md" zforge-work/feature.md; }; }; then
-              stopped "it could not prepare its work folder \`zforge-work/\`" "$(try_again)" "The agent was not run."
-              return 1
-            fi
-            if ! tgit diff --name-only --no-renames "$BASE_SHA...HEAD" -- . ':(exclude)zforge-evidence' > zforge-work/changed-files.txt; then
-              stopped "it could not list the files this change touches" "$(try_again)" "The agent was not run."
-              return 1
-            fi
           }
           say_post() {
             [ -n "$SAY" ] || return 0
@@ -3839,16 +3891,19 @@ jobs:
             if [ "$stage" = build ] && fetch_tip && branch_has_code; then RUN_NOTE="$RUN_NOTE Earlier work: this branch already has code outside zforge-evidence/. It can be unfinished work of this plan: read git log and the files it changed, check each task of the plan against it, go on with what is missing and do not start again."; fi
             ZFORGE_PROMPT="Run the $skill skill for change $ID. Stage: $stage. Do this stage, then end. Never wait, poll or schedule anything: a person's approval starts a new run. Pull request: ${PR:-none}. Tier: $TIER. Ticket file: zforge-work/ticket.md. Put temporary and draft files in zforge-work/ (removed after the run). Facts: $FACTS. Shell rules: only listed commands are allowed. Run one command per shell call, as the skill writes it, with no ; && || or pipes, and read files with your file tools. A denied call means that command line is not allowed; it does not mean the shell is unavailable, so run the allowed commands one at a time. Apart from the git, gh and zforge CLI commands the skill writes, the only project commands you may run are: $PROJECT_COMMANDS. The plan and the build must not rely on any other project command, such as another package script or tool.$FORMAT_NOTE${CMD_NOTE:-}${RUN_NOTE:-}$PNOTE"
             if [ "$stage" = verify ]; then ZFORGE_PROMPT="$ZFORGE_PROMPT Test results: test-output.txt and test-result.json on disk are from before this run. After this run zforge runs the tests again on the final code, overwrites both files and holds the change when they fail. So their age, or that they are from before a merge of the default branch, is no reason to say STOP or to raise concerns; a failing result that is still true of the present code is. Tell this to whoever you ask at a checkpoint."; fi
+            net_prompt
+            net_agent_begin "$stage" || return 1
             rf_snap
             REWIND_PENDING=1
             began=$SECONDS
             set +e
-            setsid timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(npm run test:factory *),Bash(npm run check:factory *),Bash(npx --yes pnpm@10 install --frozen-lockfile *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} > "$result" &
+            "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(npm run test:factory *),Bash(npm run check:factory *),Bash(npx --yes pnpm@10 install --frozen-lockfile *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} > "$result" &
             pid=$!
             wait "$pid"
             rc=$?
             set -e
             ran=$((SECONDS - began))
+            net_agent_end "$stage" || viol=1
             kill_session "$pid" || viol=1
             if [ "$stage" != ai-review ]; then say_take; fi
             if [ "$stage" = ai-fix ]; then answers_take; fi
@@ -3859,6 +3914,7 @@ jobs:
             extract_trusted || viol=1
             records_restore || viol=1
             say_post
+            net_agent_report "$stage"
             if [ "$rc" -ne 0 ]; then bad=1; fi
             if ! node -e 'const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}o=o.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));const r=o.filter((x)=>x.type==="result"&&typeof x.subtype==="string").slice(-1);if(r.length)o=r;if(o.length===0||o.some((x)=>x.is_error===true||x.type==="error"||x.level==="error"||x.status==="error"||(typeof x.error==="string"&&x.error!=="")||(typeof x.error==="object"&&x.error!==null)))process.exit(1)' "$result" 2> /dev/null; then bad=1; fi
             if [ "$bad" -ne 0 ]; then
@@ -4043,7 +4099,8 @@ jobs:
           PROJECT_COMMANDS=''
           FORMAT_NOTE=''
           FX_AI=""
-          TRUSTED_RECORDS=(ticket.md baseline.json cost.json)
+          FX_NET=1
+          TRUSTED_RECORDS=(ticket.md baseline.json cost.json network.json)
           if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
             echo "::error::trusted tool paths are missing (the config step resolves them)"
             exit 1
@@ -4087,7 +4144,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "e409bcd48a5b0a25546dd0a7915e3f016142cd0252121d1928412f5808af5b88" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4101,10 +4158,21 @@ jobs:
           fi
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
       - id: deps
-        name: Install dependencies (no secrets, isolated from later steps)
+        name: Install dependencies (as zforge-code; this step holds the job token, the install never gets it; isolated from later steps)
         if: env.ZFORGE_SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ZFORGE_CONFIG: ${{ runner.temp }}/zforge.yaml
+          ZFORGE_STATE_DIR: ${{ runner.temp }}
+          ZFORGE_TICKET: ${{ runner.temp }}/ticket.md
         run: |
           set -euo pipefail
+          PROJECT_COMMANDS=''
+          FORMAT_NOTE=''
+          FX_AI=""
+          FX_NET=1
+          TRUSTED_RECORDS=(ticket.md baseline.json cost.json network.json)
           if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
             echo "::error::trusted tool paths are missing (the config step resolves them)"
             exit 1
@@ -4147,45 +4215,28 @@ jobs:
             tool_ok GH
             "$ZFORGE_NODE" "$@"
           }
-          RF_VARS=(GITHUB_ENV GITHUB_PATH GITHUB_OUTPUT GITHUB_STEP_SUMMARY)
-          declare -A RF_SNAP=()
-          rf_snap() {
-            local v p
-            for v in "${RF_VARS[@]}"; do
-              p="${!v:-}"
-              if [ -n "$p" ] && [ -f "$p" ] && [ ! -L "$p" ]; then RF_SNAP[$v]="$(cat -- "$p"; echo x)"; else RF_SNAP[$v]="x"; fi
-            done
-          }
-          rf_restore() {
-            local v p was changed=0
-            for v in "${RF_VARS[@]}"; do
-              p="${!v:-}"
-              [ -n "$p" ] || continue
-              was="${RF_SNAP[$v]-x}"
-              if [ -L "$p" ] || { [ -e "$p" ] && [ ! -f "$p" ]; }; then changed=1
-              elif [ "$v" != GITHUB_STEP_SUMMARY ] && [ "$(cat -- "$p" 2> /dev/null; echo x)" != "$was" ]; then changed=1; fi
-              rm -f -- "$p"
-              printf '%s' "${was%x}" > "$p"
-            done
-            if [ "$changed" -ne 0 ]; then echo "::warning::untrusted code wrote to the runner command files; they were restored"; fi
-            return "$changed"
-          }
+          FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1" ]; then
+            echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
+            exit 1
+          fi
+          eval "$FX_PRELUDE"
+          unset FX_PRELUDE
+
           EVH="$(mktemp -d "$RUNNER_TEMP/evhold.XXXXXX")"
           if [ -e zforge-evidence ] || [ -L zforge-evidence ]; then mv -T -- zforge-evidence "$EVH/fe"; fi
           chmod 000 "$EVH"
+          out_dir
           rf_snap
+          net_begin deps
           set +e
-          env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STEP_SUMMARY -u GITHUB_STATE -u BASH_ENV -u ENV setsid env PATH="${ZFORGE_STACK_PATH:-$PATH}" npx --yes pnpm@10 install --frozen-lockfile < /dev/null &
+          ( unset GH_TOKEN GITHUB_TOKEN; tcli run-tests --install --change "$ID" --evidence-dir "$OUT_DIR" --config "$ZFORGE_CONFIG" "${NET_ARGS[@]}" < /dev/null ) &
           pid=$!
           wait "$pid"
           rc=$?
           set -e
-          for n in 1 2 3; do
-            pkill -KILL -s "$pid" 2> /dev/null || true
-            sleep 0.2
-            if ! pgrep -s "$pid" > /dev/null 2>&1; then break; fi
-          done
-          if pgrep -s "$pid" > /dev/null 2>&1; then echo "::error::processes of the install survived"; rc=1; fi
+          net_end
+          tools_dirty
           rf_restore || true
           chmod 700 "$EVH"
           rm -rf -- zforge-evidence 2> /dev/null || true
@@ -4221,7 +4272,8 @@ jobs:
           PROJECT_COMMANDS=''
           FORMAT_NOTE=''
           FX_AI=1
-          TRUSTED_RECORDS=(ticket.md baseline.json cost.json ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json)
+          FX_NET=1
+          TRUSTED_RECORDS=(ticket.md baseline.json cost.json ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json network.json)
           if [ -z "${ZFORGE_GH:-}" ] || [ -z "${ZFORGE_GIT:-}" ] || [ -z "${ZFORGE_NODE:-}" ] || [ -z "${ZFORGE_TRUSTED_PATH:-}" ]; then
             echo "::error::trusted tool paths are missing (the config step resolves them)"
             exit 1
@@ -4265,7 +4317,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "e409bcd48a5b0a25546dd0a7915e3f016142cd0252121d1928412f5808af5b88" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "102818677b640e3367ec3cfeb9dae755c4cedea7f546be1e0c4b860dc471d4f1" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4302,6 +4354,7 @@ jobs:
             [ -n "$COMMENTED" ] || stopped "the code to deploy differs from the verified commit" "$(try_again)" "Something changed after the verification, or the work folder is not clean. Nothing was deployed."
             exit 1
           fi
+          net_report "${STAGE:-run}" deps proxy
           UNSET_FOR_TESTS=""
           if ! trusted_tests; then
             persist_evidence deploy "" || echo "::error::could not persist the failed test result"
@@ -4310,6 +4363,7 @@ jobs:
           fi
           extract_trusted || { stopped "it could not prepare its own tool after the tests" "$(try_again)" "Nothing was deployed."; exit 1; }
           ZFORGE_DEPLOY_ALLOWED=1 tcli deploy --change "$ID" --check-only --config "$ZFORGE_CONFIG"
+          net_open_for_deploy
           out_dir
           hide_evidence
           rf_snap
@@ -4381,7 +4435,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 9f68563e6fa6f9c8566c85c3a4548b58b97d66f364b173138e4a2ae09577eab9
+          ZFORGE_COMMANDS: 0a92cbda295f74296231e6c3ab175c9ed5a2fe19e0320bdc4e89bfc19b2c4ea4
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -4610,7 +4664,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 9f68563e6fa6f9c8566c85c3a4548b58b97d66f364b173138e4a2ae09577eab9
+          ZFORGE_COMMANDS: 0a92cbda295f74296231e6c3ab175c9ed5a2fe19e0320bdc4e89bfc19b2c4ea4
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -4839,7 +4893,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 9f68563e6fa6f9c8566c85c3a4548b58b97d66f364b173138e4a2ae09577eab9
+          ZFORGE_COMMANDS: 0a92cbda295f74296231e6c3ab175c9ed5a2fe19e0320bdc4e89bfc19b2c4ea4
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -5069,7 +5123,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 9f68563e6fa6f9c8566c85c3a4548b58b97d66f364b173138e4a2ae09577eab9
+          ZFORGE_COMMANDS: 0a92cbda295f74296231e6c3ab175c9ed5a2fe19e0320bdc4e89bfc19b2c4ea4
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
