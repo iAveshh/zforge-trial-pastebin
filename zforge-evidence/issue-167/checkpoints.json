@@ -12,5 +12,19 @@
     "summary": "APPROVE: pipe and backslash rule, lone CR handling and criteria checked against marked. Non-blocking limit (doubled backslashes before a pipe inside code spans) added to Risks.",
     "at": "2026-12-27T14:32:06.366Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T14:34:49.582Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: all eight criteria covered, test expectations match the code, no lint or type problem seen (commands not run). No changes to the plan.",
+    "at": "2026-12-27T14:35:04.114Z",
+    "verdict": "approve"
   }
 ]
