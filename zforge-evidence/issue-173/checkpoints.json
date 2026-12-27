@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this harness (advisor disabled in zforge.yaml)",
+    "summary": "",
+    "at": "2026-12-27T20:13:56.115Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec covers the ticket and the design keeps the no-break space. Minor test notes for the plan: check U+00A0 at the start, end and next to spaces; check a lone CR, LF and tab. No spec change needed.",
+    "at": "2026-12-27T20:14:09.090Z",
+    "verdict": "approve"
+  }
+]
