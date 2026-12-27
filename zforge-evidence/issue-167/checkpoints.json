@@ -1,0 +1,72 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool available in this harness",
+    "summary": "",
+    "at": "2026-12-27T14:31:37.336Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: pipe and backslash rule, lone CR handling and criteria checked against marked. Non-blocking limit (doubled backslashes before a pipe inside code spans) added to Risks.",
+    "at": "2026-12-27T14:32:06.366Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T14:34:49.582Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: all eight criteria covered, test expectations match the code, no lint or type problem seen (commands not run). No changes to the plan.",
+    "at": "2026-12-27T14:35:04.114Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T14:41:45.879Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all acceptance criteria are met and tested, the slow backslash case is fixed with a test, nothing imports the helper.",
+    "at": "2026-12-27T14:42:02.499Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T14:43:55.524Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the two changed files meet the spec, are tested including the slow backslash case, and review and security notes have no open findings.",
+    "at": "2026-12-27T14:44:12.171Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T14:44:14.318Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete, nothing imports the helper, no data or dependency change, and reverting the pull request undoes it.",
+    "at": "2026-12-27T14:44:30.987Z",
+    "verdict": "approve"
+  }
+]
