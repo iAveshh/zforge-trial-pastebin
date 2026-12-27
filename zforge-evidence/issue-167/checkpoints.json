@@ -26,5 +26,33 @@
     "summary": "Reviewer approved: all eight criteria covered, test expectations match the code, no lint or type problem seen (commands not run). No changes to the plan.",
     "at": "2026-12-27T14:35:04.114Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T14:41:45.879Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: all acceptance criteria are met and tested, the slow backslash case is fixed with a test, nothing imports the helper.",
+    "at": "2026-12-27T14:42:02.499Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T14:42:10.078Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: one missing space in the new helper would fail the format check; zforge formats the change's files after this run, which covers it. Evidence is otherwise complete; deploy risk is negligible and a revert undoes it.",
+    "at": "2026-12-27T14:42:36.589Z",
+    "verdict": "concerns"
   }
 ]
