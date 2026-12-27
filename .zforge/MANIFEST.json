@@ -1,5 +1,5 @@
 {
-  "cliSha256": "74acc1e252f4e3aaf3345f8e9311e4dd4e4ffc2161f45de2d065d94e13230c6a",
+  "cliSha256": "5bc8614651e4088a0a42807e9b29076d451c9b7723de821adfd09abe8f2dd4e0",
   "files": {
     ".claude/agents/reviewer.md": "8f3f92980a04f847a4d4b922edc00470bbcf9b031b7f95814209b36d596990b1",
     ".claude/skills/zforge-build/SKILL.md": "b22b751d7d8612f8799d844f2f6d3fb40899a372b7da826bfc39e8dcd71ed67e",

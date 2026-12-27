@@ -31859,7 +31859,49 @@ ${tameFences(body2.trim())}
 
 </details>`;
 }
-var cell = (s2) => s2.replace(/[\s\u0000-\u001f\u007f]+/g, " ").trim().replace(/(\\*)(\||$)/g, (_, slashes, pipe2) => `${slashes}${slashes}${pipe2 && "\\|"}`);
+var escapePipes = (s2) => s2.replace(/(?<!\\)(\\*)\|/g, (_, slashes) => `${slashes}${slashes}\\|`);
+var entities = (s2) => s2.replace(/[!-/:-@[-`{-~]/g, (c) => `&#${c.charCodeAt(0)};`);
+function slashPipeSpans(s2) {
+  const runs = [...s2.matchAll(/`+/g)];
+  const byLength = /* @__PURE__ */ new Map();
+  runs.forEach((run2, i) => {
+    const same = byLength.get(run2[0].length) ?? { at: [], next: 0 };
+    same.at.push(i);
+    byLength.set(run2[0].length, same);
+  });
+  const spans = [];
+  for (let i = 0; i < runs.length; i++) {
+    let start = runs[i].index;
+    let length = runs[i][0].length;
+    let slashes = 0;
+    while (s2[start - slashes - 1] === "\\") slashes++;
+    if (slashes % 2 === 1) {
+      start++;
+      length--;
+    }
+    const same = byLength.get(length);
+    if (same === void 0) continue;
+    while (same.next < same.at.length && same.at[same.next] <= i) same.next++;
+    const close = same.at[same.next];
+    if (close === void 0) continue;
+    let content = s2.slice(start + length, runs[close].index);
+    if (content.startsWith(" ") && content.endsWith(" ")) content = content.slice(1, -1);
+    if (content.includes("\\|")) spans.push({ start, end: runs[close].index + length, content });
+    i = close;
+  }
+  return spans;
+}
+function cell(s2) {
+  const line = s2.replace(/[\s\u0000-\u001f\u007f]+/g, " ").trim();
+  let out = "";
+  let done = 0;
+  for (const { start, end, content } of slashPipeSpans(line)) {
+    const before = escapePipes(line.slice(done, start)).replace(/\\`$/, "&#96;");
+    out += `${before}<code>${entities(content)}</code>`;
+    done = end;
+  }
+  return out + escapePipes(line.slice(done)).replace(/(?<!\\)\\+$/, "$&$&");
+}
 var stopText = (o) => [`**zforge stopped: ${o.why}.**`, box("WARNING", `**What to do:** ${o.todo}`), ...o.more ? [o.more] : []].join("\n\n");
 
 // src/checkpoints/answers.ts
