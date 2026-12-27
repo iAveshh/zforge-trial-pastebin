@@ -107,3 +107,8 @@ thirdParty:
     license: PostgreSQL
     reviewedAt: 2026-12-20
     source: https://github.com/postgres/postgres/blob/master/COPYRIGHT
+# Limit on outgoing connections (docs/guides/network.md), on for the trial of the faster set-up (zenith-forge PR 108).
+network:
+  mode: report
+  deps: [registry.npmjs.org]
+  tests: []
