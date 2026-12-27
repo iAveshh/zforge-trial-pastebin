@@ -12,5 +12,19 @@
     "summary": "APPROVE: spec covers the ticket and the design keeps the no-break space. Minor test notes for the plan: check U+00A0 at the start, end and next to spaces; check a lone CR, LF and tab. No spec change needed.",
     "at": "2026-12-27T20:14:09.090Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this harness (advisor.enabled is false)",
+    "summary": "",
+    "at": "2026-12-27T20:18:21.715Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: the single task covers all six criteria, tests come first, the implementation matches the spec without trim or \\s, and there are no risky gaps. No changes to the plan.",
+    "at": "2026-12-27T20:18:36.841Z",
+    "verdict": "approve"
   }
 ]
