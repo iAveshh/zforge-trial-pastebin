@@ -29,6 +29,11 @@ test("backslashes before a pipe cannot cancel the escape", () => {
   expect(escapeTableCell(String.raw`a\\|b`)).toStrictEqual(String.raw`a\\\\\|b`)
 })
 
+test("a very long run of backslashes is handled quickly", () => {
+  const run = "\\".repeat(200_000)
+  expect(escapeTableCell(run)).toStrictEqual(run)
+}, 2000)
+
 test("backslashes not followed by a pipe are kept", () => {
   expect(escapeTableCell(String.raw`a\b\\c`)).toStrictEqual(String.raw`a\b\\c`)
   expect(escapeTableCell("a\\")).toStrictEqual("a\\")
