@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool available in this harness",
+    "summary": "",
+    "at": "2026-12-27T14:31:37.336Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: pipe and backslash rule, lone CR handling and criteria checked against marked. Non-blocking limit (doubled backslashes before a pipe inside code spans) added to Risks.",
+    "at": "2026-12-27T14:32:06.366Z",
+    "verdict": "approve"
+  }
+]
