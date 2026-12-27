@@ -1,0 +1,84 @@
+{
+  "round": 1,
+  "codeSig": "247d936e822a92c5af4a7839ffd877bfa34741075663e3dd6fcb180dc7ffd1d5",
+  "at": "2026-12-27T14:46:05.531Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 2,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "247d936e822a92c5af4a7839ffd877bfa34741075663e3dd6fcb180dc7ffd1d5",
+      "at": "2026-12-27T14:46:05.531Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Empty input must give an empty string. Both replacements leave it empty (shared/escapeTableCell.ts:7-9); the test asserts it.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Each pipe must be escaped. shared/escapeTableCell.ts:9 does so; the test asserts both examples, a|b and ||.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "LF or CRLF must become one space. shared/escapeTableCell.ts:8 matches CRLF first; the test asserts both.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "A lone CR must become one space. shared/escapeTableCell.ts:8 covers it; the test asserts it.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Backticks must stay. No replacement touches them; the test asserts it.",
+      "by": "test"
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Backslashes before a pipe must not cancel the escape. Line 9 doubles them, giving an odd total; the test asserts one and two backslashes.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Other backslashes must stay. The pattern only matches before a pipe; the test asserts middle and trailing backslashes.",
+      "by": "test"
+    },
+    {
+      "criterion": 8,
+      "verdict": "met",
+      "evidence": "Tests in shared/test/ must cover criteria 1-7. The file has a test for each, and zforge's run passed all 8 tests in it (test-output.txt:252).",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Adds a pure text function that nothing in the running app uses; no shared state or writes."
+  },
+  "prSha": "d8b03e8ee63ffb63f15815646860adaa16e74e9e8093cab233691cc124074cb0"
+}
