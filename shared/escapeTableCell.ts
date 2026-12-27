@@ -6,5 +6,5 @@
 export function escapeTableCell(text: string): string {
   return text
     .replace(/\r\n|\r|\n/g, " ")
-    .replace(/(?<!\\)(\\*)\|/g,(_match, backslashes: string) => `${backslashes}${backslashes}\\|`)
+    .replace(/(?<!\\)(\\*)\|/g, (_match, backslashes: string) => `${backslashes}${backslashes}\\|`)
 }
