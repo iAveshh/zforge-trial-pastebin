@@ -26,5 +26,33 @@
     "summary": "Plan covers criteria 1 to 7, tests first, no blocking gaps. Minor notes (npm command names, no test pinning the documented limit, no formatting step) need no change: these are the allowed commands, the spec asks for no such test, and zforge formats files. Plan unchanged.",
     "at": "2026-12-27T16:33:16.732Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T16:39:31.712Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the two-file change meets spec criteria 1 to 7, recorded tests and checks pass, and review.md and security.md match the code. The backslash-before-pipe limit is accepted in the spec.",
+    "at": "2026-12-27T16:39:46.639Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2026-12-27T16:39:54.756Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS, not blocking: evidence supports the spec; deploy risk is negligible and a revert undoes it. Reviewer noted checks ran through npm rather than pnpm, and no formatting run is in the evidence. Context: this run allows only those npm commands, and zforge formats the change's files itself.",
+    "at": "2026-12-27T16:40:15.484Z",
+    "verdict": "concerns"
   }
 ]
