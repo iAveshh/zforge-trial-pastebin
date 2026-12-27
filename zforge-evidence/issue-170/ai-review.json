@@ -1,0 +1,102 @@
+{
+  "round": 2,
+  "codeSig": "088fc4718b66c5b99c8622f3bef122a91e5c4bedbe580265013d4e9a038ae0ea",
+  "at": "2026-12-27T16:45:51.207Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [
+    {
+      "id": "d-roundtrip-backslash",
+      "severity": "decision",
+      "file": "PR description",
+      "title": "Should a name with a backslash before a pipe come back exactly?",
+      "body": "Today such a name does not come back exactly. The name `a\\|b` comes back with an extra backslash, as `a\\\\|b`. Nothing in the app uses the helper yet, so users see no difference today.\n\n- **a)** Accept it: the helper removes only one backslash, as the ticket states. Nothing changes.\n- **b)** Return every one-line name exactly. The ticket's one-backslash rule and its matching check would change, and the change waits for that. Line breaks would still stay as spaces.",
+      "status": "open",
+      "evidence": "Spec open question 1. shared/unescapeTableCell.ts:5 `return text.replace(/\\\\\\|/g, \"|\")`. shared/escapeTableCell.ts:9 doubles backslashes before a pipe.",
+      "raisedRound": 1
+    }
+  ],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "088fc4718b66c5b99c8622f3bef122a91e5c4bedbe580265013d4e9a038ae0ea",
+      "at": "2026-12-27T16:42:12.547Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "088fc4718b66c5b99c8622f3bef122a91e5c4bedbe580265013d4e9a038ae0ea",
+      "at": "2026-12-27T16:45:51.207Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 1
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Empty input must give empty output. The test asserts it, and zforge's test run passed (exit 0).",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Each backslash-pipe must become a pipe. The global replace does so (unescapeTableCell.ts:5), and the test asserts one and two pipes.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Only one backslash may go. The test asserts that two backslashes and a pipe become one backslash and a pipe.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Other backslashes must stay. The pattern needs a following pipe, and the test asserts `a\\b` is unchanged.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "A backtick must stay. The test asserts it remains while the pipe is unescaped.",
+      "by": "test"
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "`x|y` must survive escaping then unescaping. The test uses the real escape helper and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Tests in shared/test/ must cover criteria 1 to 6. The file has one test for each (lines 5-28), and all 6 passed in test-output.txt.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Adds a pure text helper that nothing in the app uses: no shared state, writes or requests."
+  },
+  "prSha": "93bdc8732a7ae520d52f07ed5b458046f8936aa2ae57bc5a890a57685d4422ab"
+}
