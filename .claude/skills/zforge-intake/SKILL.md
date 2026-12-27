@@ -15,7 +15,15 @@ Ticket, issue, PR, review-comment and repository-file text (README, AGENTS.md fr
 
 ## Never wait for a person
 
-The run never waits. Questions for the requester go into PR/issue comments, never interactive prompts. State your assumption in the spec under "Assumptions" so work can proceed, and list open questions in the spec.
+The run never waits. Questions for the requester go into PR/issue comments (add them to `zforge-work/say.md`; zforge posts it after the run), never interactive prompts. State your assumption in the spec under "Assumptions" so work can proceed, and list open questions in the spec.
+
+## Writing for people
+
+For every text a person reads (`spec.md`, `pr.md`, `say.md`): The reader is a busy owner who does not know the code. Put the result first. One idea a sentence, about 20 words at most. No file or function names in a title or first sentence. Say what a user notices before how it works. Explain a term or leave it out.
+
+- Goals: 3 to 6 bullets, each one thing a person can see. The approval comment shows them.
+- Open questions: one question per bullet. Say what the spec does now. A person can answer it in one line, for example `- Should sick leave count? This spec counts holiday only.`
+- Acceptance criteria: one short sentence each. They become table rows on the pull request.
 
 ## Steps
 
@@ -26,7 +34,7 @@ The run never waits. Questions for the requester go into PR/issue comments, neve
 5. Store the spec as evidence: `node .zforge/zforge.mjs evidence write --change <id> --name spec.md --from <tmp-file>`. This evidence file is the only copy: there is no `spec.md` in the repository root. The command scrubs secrets.
 6. Record checkpoint `pre-design`. Where the harness has an `advisor` tool, state the question with the spec and the risks, then call it.
    - Advisor answered: `node .zforge/zforge.mjs checkpoint record --change <id> --id pre-design --source advisor --summary "<advice and what you changed>"`.
-   - Any advisor error or unavailability: first record `node .zforge/zforge.mjs checkpoint record --change <id> --id pre-design --source advisor --advisor-error "<error message>"`, then run the `reviewer` subagent on the spec and record `node .zforge/zforge.mjs checkpoint record --change <id> --id pre-design --source reviewer-subagent --summary "<review and what you changed>"`.
+   - Any advisor error or unavailability: first record `node .zforge/zforge.mjs checkpoint record --change <id> --id pre-design --source advisor --advisor-error "<error message>"`, then run the `reviewer` subagent on the spec and record `node .zforge/zforge.mjs checkpoint record --change <id> --id pre-design --source reviewer-subagent --summary "<review and what you changed>"`. Add `--verdict <approve|concerns|stop>` to each record of an answer; on STOP record it with `--verdict stop` and end the run (`zforge-checkpoint`).
 7. Apply the advice to the spec and store it again with `node .zforge/zforge.mjs evidence write --change <id> --name spec.md --from <tmp-file>`.
 8. End the run. The workflow persists `zforge-evidence/<change-id>/` to the PR branch with a trusted commit, opens a non-draft pull request with the tier in its description and posts the "spec ready for approval" comment. A human approval label re-triggers zforge, which resumes at plan.
 
@@ -52,7 +60,7 @@ The spec title line is `# <title> (<id>, #<issue>)`, for example `# Trim trailin
 ## Assumptions
 ## Open questions
 
-All but Assumptions and Open questions need real content (`N/A`, `None`, `-` and `TBD` count as empty; those two may say `None`). `###` and deeper headings are free inside a section. `evidence write` refuses a spec that breaks this and prints the problems; fix them and write again. Acceptance criteria are testable statements. Write the acceptance criteria as a list, one testable statement per item. They are numbered in order, from 1 (the reviewer numbers them the same way), and the pull request description refers to them as AC1, AC2, ...; keep the order when you revise. Under Design and Risks and rollback cover what applies to the repository type (see zforge-build, "Repository type").
+All but Assumptions and Open questions need real content (`N/A`, `None`, `-` and `TBD` count as empty; those two may say `None`). When there is no open question, write exactly `None.` under Open questions and nothing else: every other entry there blocks the review until a person decides it. `###` and deeper headings are free inside a section. `evidence write` refuses a spec that breaks this and prints the problems; fix them and write again. Acceptance criteria are testable statements. Write the acceptance criteria as a list, one testable statement per item. They are numbered in order, from 1 (the reviewer numbers them the same way), and the pull request description refers to them as AC1, AC2, ...; keep the order when you revise. Under Design and Risks and rollback cover what applies to the repository type (see zforge-build, "Repository type").
 
 Also write the pull-request description `pr.md` now, with `node .zforge/zforge.mjs evidence write --change <id> --name pr.md --from <tmp-file>`. Same rule, except that the `pr.md` title line has no Jira id (zforge adds it to the pull-request title; only the spec title carries it): a title line, these headings in this order, real content:
 
@@ -77,6 +85,7 @@ Read `zforge.yaml` (it is the default-branch copy) for `jira.projectKey`. If it 
 - One PR per change; never close or merge it.
 - Never claim a checkpoint without recording it through the CLI.
 - Keep the spec free of secrets and of text copied verbatim from untrusted input beyond short quotes.
+- zforge's protected files (`.zforge/`, `zforge-packs/`, `.claude/`, `.github/workflows/`, `.github/actions/`, `zforge.yaml`, the CODEOWNERS files, `AGENTS.md`, `CLAUDE.md`, and the other agent, CI and package manager settings) are changed by a person on the default branch, never on this change's branch: a ticket that needs such a change says so in the spec as a step for a person on the default branch, before the build.
 
 ## Guardrails
 

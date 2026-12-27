@@ -1,17 +1,17 @@
 {
-  "cliSha256": "076afc5cfab9def8ce39809e01d82b360a0763a6b896ccd12f0f6660f549a41e",
+  "cliSha256": "74acc1e252f4e3aaf3345f8e9311e4dd4e4ffc2161f45de2d065d94e13230c6a",
   "files": {
-    ".claude/agents/reviewer.md": "8f2ae0597861136a2653a9464ac71664d78dd3feed9f0649a225987beecfeca0",
-    ".claude/skills/zforge-build/SKILL.md": "a4dc5fec997d20174f2a5be6ea08a5e1c3e5255c25325db52efe42ae7193805b",
-    ".claude/skills/zforge-checkpoint/SKILL.md": "1d96755e8fe6a0aecdaa1f4d8b1e28bde783959e736b5e15aa26f0cef8de6a1c",
-    ".claude/skills/zforge-deploy/SKILL.md": "207b578cacdfc779550b98bb6c57b7a5d19c6af4e71517ae67bdd87afbcf6ca7",
-    ".claude/skills/zforge-intake/SKILL.md": "987bff03e4d56240dc0f20bc523d43185c4157aa8226dfe439667a0fab020a00",
-    ".claude/skills/zforge-plan/SKILL.md": "77b88bdda2845fd987e97d8f9735a5ebe17019b6411437f1e9ab511791baa6b4",
-    ".claude/skills/zforge-review/SKILL.md": "bdefa41e7f92eea0af51e1882ce11a5bedd72fbb67e546ee1c782a343da92593",
-    ".claude/skills/zforge-second-look/SKILL.md": "ee732d3fea9dd7d4319285ed635a795bb4b5c946c61150fd4167c5a94b4de6cd",
-    ".claude/skills/zforge-verify/SKILL.md": "420fc15670ccc47ddd2081acd06a184dd400cbc4fca8f874ad4cdfe79b8d9088",
+    ".claude/agents/reviewer.md": "8f3f92980a04f847a4d4b922edc00470bbcf9b031b7f95814209b36d596990b1",
+    ".claude/skills/zforge-build/SKILL.md": "b22b751d7d8612f8799d844f2f6d3fb40899a372b7da826bfc39e8dcd71ed67e",
+    ".claude/skills/zforge-checkpoint/SKILL.md": "b3663b899d4aa2f494895e350e8a2042834babea7f936c35c42f82308eb452c7",
+    ".claude/skills/zforge-deploy/SKILL.md": "248fcdf572b40939a87ecd895e39164bab39bf441e64172038a5a77834c72c35",
+    ".claude/skills/zforge-intake/SKILL.md": "63adea991c88855f8d1a99950edd03d5ed3814994ced40105124917e6e147425",
+    ".claude/skills/zforge-plan/SKILL.md": "9b8577a7d3b6b3549c5a79931ca9abef021c0b9dc0c8c2df1a49994ffd95eff1",
+    ".claude/skills/zforge-review/SKILL.md": "82a3e4a0e62ac0400fd5258b8d5f1f128161edc4e632d3ad1d9eb7dcc1caa4ff",
+    ".claude/skills/zforge-second-look/SKILL.md": "2a0b1702142d73ea4c4c75d866e40347afa87ff4fcc3a347c712859ddcdc24e9",
+    ".claude/skills/zforge-verify/SKILL.md": "511f0eb3ec581ba843eb4f4ca2fba8f7aa04d31ea88df29fb569d3bb4ff4bc8b",
     ".github/ISSUE_TEMPLATE/zforge-change.yml": "b186f393e7fceb505f724f9a01e029a6c4ebfa468a8739a6686577496f780e91",
-    ".github/workflows/zforge.yml": "483930fffb6c6ab9d5575b15410774e0592ec718799998bad7d568dfd4a551cb",
+    ".github/workflows/zforge.yml": "49e5ab5a12e6f157d54bda5c56819193ad6a70a38b2c312e80e6aba668be4a2b",
     ".zforge/jira-ticket-template.md": "632816ce7ba8b0b36708bb18cf83aeb68b64539edeee850b92ce76bdc6a682ba",
     ".zforge/packs/azurite/README.md": "dc587b966b2d5c515ed96219a4c1489c75b951963b8ea75fdea5c8d1c02128ad",
     ".zforge/packs/azurite/pack.yaml": "c3bf18fbf489dc2098bb393ed39075eb25fdd7646f0b33c92e3951817e2be917",
@@ -21,7 +21,7 @@
     ".zforge/packs/gcp-emulators/pack.yaml": "9501cf3079c6aeed0237269fe8d3954e9c8848316dcd159db9bd90d88ea60cb5",
     ".zforge/packs/localstack/README.md": "b11bfc95eab327f7520e13f5fc9c0e986720213b88c19c9d79f56d1b32ca267a",
     ".zforge/packs/localstack/pack.yaml": "fb9c78519b1e2322e1b693e95e498e93d90404a8e72c94d258fc4c4c6e6c116b",
-    ".zforge/prelude.sh": "b39a9f36a7082c8cc82274f8c6967b60bb1098acfe59df1b39df2ac331563e42"
+    ".zforge/prelude.sh": "895ce2d06ad59d67523d4c531ed563b83f0e724ecc55c0f7d0213f892463941e"
   },
   "harness": "claude-code",
   "owner": "@iAveshh",
@@ -63,6 +63,7 @@
   },
   "writtenPins": {
     "actions/checkout@v7": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "actions/create-github-app-token@v3": "acaece7d8da19e4b5d04e168913c70a76932682e",
     "actions/setup-dotnet@v6": "0f4a354dd5547a28c70b7853dbd95d5b67886e73",
     "actions/setup-go@v7": "d8cbb8045d7f43706b9177cceb36c1f91a6644d5",
     "actions/setup-java@v6": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
@@ -70,5 +71,5 @@
     "actions/setup-python@v7": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/upload-artifact@v7": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
   },
-  "zforgeVersion": "2.0.0"
+  "zforgeVersion": "2.2.0"
 }
