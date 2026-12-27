@@ -1,0 +1,72 @@
+{
+  "round": 1,
+  "codeSig": "09f4f9cd4e9984628df2f7e02eb534052ee184b4388f776de342f1c4db3e7edb",
+  "at": "2026-12-27T20:29:38.850Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "09f4f9cd4e9984628df2f7e02eb534052ee184b4388f776de342f1c4db3e7edb",
+      "at": "2026-12-27T20:29:38.850Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires empty in, empty out. shared/oneLine.ts:11 replaces nothing in an empty string. The test asserts it and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires each run to become one space. shared/oneLine.ts:11 replaces [ \\t\\r\\n]+ with one space. The test asserts \"a b\" and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires blanks at both ends to go. shared/oneLine.ts:11 then removes the one space left at each end. The test passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires blank-only text to become empty. The run collapses to one space, which is removed. The test passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires other characters unchanged. Both patterns match only the four blanks or a plain space. The test covers U+00A0 at both ends and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires tests in shared/test/ for criteria 1 to 5. oneLine.spec.ts has five tests, one for each, and all five passed in test-output.txt.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Adds a small text helper that nothing calls yet. It writes and shares no data."
+  },
+  "prSha": "13f1c3d714cb0c811b6df2f2414d3cda34d6dbd86ef30cbe33ca61ecbaf99b25"
+}
