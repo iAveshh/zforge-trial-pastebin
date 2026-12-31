@@ -1,0 +1,73 @@
+{
+  "round": 1,
+  "codeSig": "762de62b6b608d22c1a12be316a3dcfbd82ca07f405f6d98f168a0972afc9f81",
+  "at": "2026-12-31T14:00:12.673Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 6,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "762de62b6b608d22c1a12be316a3dcfbd82ca07f405f6d98f168a0972afc9f81",
+      "at": "2026-12-31T14:00:12.673Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Empty input must give empty output. The test asserts it and passed (test-output.txt, exit 0).",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Asserts the exact output for hi @​octocat, @​1user and an accented letter. Passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Asserts that 'a @​ b @​' is unchanged: before a space and at the end. Passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Asserts that comments with @​octocat stay, on one line, over several lines and with the --!> ending. Passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Asserts names before and after a comment, and after &lt;!--> and &lt;!--->, get the space. Passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "The file under shared/test/ has tests for criteria 1 to 5, and all 6 of its tests passed.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "A pure text helper that nothing calls yet. It writes and shares nothing."
+  },
+  "prSha": "12300db87dd4b046819b93cd18a6e03e8310ba9ba77507c334bc13b62f7000e7",
+  "inputsSha": "2bffe838d6567b014e1ce9f9a4dde7a21ce20b7d39a21f825f07b9b99dafd6bb"
+}
