@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run (advisor.enabled is false)",
+    "summary": "",
+    "at": "2026-12-31T13:25:46.528Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: what the spec says exists does exist; the one open question has no answer in ticket or code and is real; no document or test becomes wrong; a plain revert is enough; no contradiction with the criteria. No change to the spec.",
+    "at": "2026-12-31T13:26:03.118Z",
+    "verdict": "approve"
+  }
+]
