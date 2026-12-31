@@ -1,0 +1,72 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run (advisor.enabled is false)",
+    "summary": "",
+    "at": "2026-12-31T13:25:46.528Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: what the spec says exists does exist; the one open question has no answer in ticket or code and is real; no document or test becomes wrong; a plain revert is enough; no contradiction with the criteria. No change to the spec.",
+    "at": "2026-12-31T13:26:03.118Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness",
+    "summary": "",
+    "at": "2026-12-31T13:34:05.251Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved. Added the --!> comment closer to the design and the short comment form to criterion 5.",
+    "at": "2026-12-31T13:34:24.359Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness (advisor.enabled is false)",
+    "summary": "",
+    "at": "2026-12-31T13:42:00.416Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-6 covered, expected values correct, lint and types fine by reading. Note on adding a format step not applied: zforge formats the change's files itself. Plan unchanged.",
+    "at": "2026-12-31T13:42:24.296Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness",
+    "summary": "",
+    "at": "2026-12-31T13:57:03.394Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-6 covered by tests, 380 tests passed, no open finding; known limits are written in the spec; nothing calls the helper yet.",
+    "at": "2026-12-31T13:57:22.333Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness",
+    "summary": "",
+    "at": "2026-12-31T13:57:28.844Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete; a pure helper in two new files that nothing calls; a plain revert removes it; no data changes.",
+    "at": "2026-12-31T13:57:43.585Z",
+    "verdict": "approve"
+  }
+]
