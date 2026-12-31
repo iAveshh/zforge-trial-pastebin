@@ -12,5 +12,19 @@
     "summary": "APPROVE: what the spec says exists does exist; the one open question has no answer in ticket or code and is real; no document or test becomes wrong; a plain revert is enough; no contradiction with the criteria. No change to the spec.",
     "at": "2026-12-31T13:26:03.118Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness",
+    "summary": "",
+    "at": "2026-12-31T13:34:05.251Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved. Added the --!> comment closer to the design and the short comment form to criterion 5.",
+    "at": "2026-12-31T13:34:24.359Z",
+    "verdict": "approve"
   }
 ]
