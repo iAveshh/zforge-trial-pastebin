@@ -26,5 +26,19 @@
     "summary": "Reviewer approved. Added the --!> comment closer to the design and the short comment form to criterion 5.",
     "at": "2026-12-31T13:34:24.359Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness (advisor.enabled is false)",
+    "summary": "",
+    "at": "2026-12-31T13:42:00.416Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: criteria 1-6 covered, expected values correct, lint and types fine by reading. Note on adding a format step not applied: zforge formats the change's files itself. Plan unchanged.",
+    "at": "2026-12-31T13:42:24.296Z",
+    "verdict": "approve"
   }
 ]
