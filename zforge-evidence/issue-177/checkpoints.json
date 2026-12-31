@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness",
+    "summary": "",
+    "at": "2026-12-31T13:18:49.648Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: claims about existing files check out, scope matches the ticket, no document or test becomes wrong, a plain revert is a full rollback, no contradictions. No spec changes.",
+    "at": "2026-12-31T13:19:08.055Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this run",
+    "summary": "",
+    "at": "2026-12-31T13:26:17.246Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Plan covers all seven criteria, tests first; expected values traced by hand, new tests fail without the change, no existing test breaks. Spec assumptions have no tests (not criteria). No change made to the plan.",
+    "at": "2026-12-31T13:26:35.701Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness",
+    "summary": "",
+    "at": "2026-12-31T13:39:20.396Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Complete and safe for human review: two new files only, all seven acceptance criteria asserted, recorded tests and build check passed, review and security have no open findings. Nit: spec assumptions have no tests.",
+    "at": "2026-12-31T13:39:32.780Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness",
+    "summary": "",
+    "at": "2026-12-31T13:39:47.492Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Evidence complete and deploy low risk: an unused pure helper with tests, no data, dependency or setting changes, a plain revert removes it. Recorded tests passed and zforge reruns them.",
+    "at": "2026-12-31T13:39:49.309Z",
+    "verdict": "approve"
+  }
+]
