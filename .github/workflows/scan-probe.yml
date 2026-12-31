@@ -1,0 +1,34 @@
+name: scan-probe
+on:
+  push:
+    branches: [claude/project-thread-ss099e]
+permissions: {}
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for r in betterleaks/betterleaks:v2.0.3 google/osv-scanner:v2.8.1; do
+            gh api "repos/${r%%:*}/releases/tags/${r##*:}" --jq '.tag_name, .immutable, .prerelease, .published_at, (.assets[]|"\(.name) \(.size) \(.digest)")'
+          done
+  run:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    defaults: { run: { shell: bash } }
+    steps:
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          uname -sm; mkdir b o
+          gh release download v2.0.3 -R betterleaks/betterleaks -D b
+          gh release download v2.8.1 -R google/osv-scanner -D o
+          ls -l b o; cat b/*checksums* || true; cat o/*SHA256* || true
+          case "$RUNNER_OS" in Windows) p='windows_(x64|amd64|x86_64)';; macOS) p='(darwin|macos)_(arm64)';; *) p='linux_(x64|amd64|x86_64)';; esac
+          f=$(ls b | grep -iE "$p" | grep -vE 'sbom|sig|pem|json' | head -1); echo "pick $f"; mkdir x
+          case "$f" in *.zip) unzip -q "b/$f" -d x;; *.tar.gz) tar xzf "b/$f" -C x;; *) cp "b/$f" x/;; esac
+          ls -lR x; X=$(find x -type f -name 'betterleaks*' | head -1); chmod +x "$X"; time "$X" --version
+          T="gh""p_$(node -p "require('crypto').randomBytes(40).toString('base64').replace(/[^A-Za-z0-9]/g,'').slice(0,36)")"
+          printf "const t='%s';\n" "$T" | "$X" stdin -s --no-banner --redact --exit-code 7 -o r.json || echo "exit $?"
+          node -p "const j=JSON.parse(require('fs').readFileSync('r.json'));j.scan.state+' '+j.findings.length"
