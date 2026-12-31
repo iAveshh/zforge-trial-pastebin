@@ -112,3 +112,9 @@ network:
   mode: report
   deps: [registry.npmjs.org]
   tests: []
+github:
+  app:
+    enabled: true
+    slug: zforge-iaveshh
+    clientId: Iv23ligY72qjLuDDpX6r
+    botId: 376005734
