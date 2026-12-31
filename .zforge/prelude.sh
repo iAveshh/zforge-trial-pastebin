@@ -6,6 +6,8 @@ export GH_REPO="$GITHUB_REPOSITORY"
 gh auth setup-git
 ID="$ZFORGE_CHANGE_ID"
 PR="${ZFORGE_PR:-}"
+# The road of a small ticket comes from the facts alone (compute_facts), never from a value set outside.
+export ZFORGE_ROAD=normal
 COMMENTED=""
 # This run on GitHub, for the stop texts.
 RUN_URL="${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-}"
@@ -134,7 +136,7 @@ fgit_once() {
   # The network limit on: diff-files never runs git inside a nested repository (submodules are not supported then).
   if [ "${1:-}" = diff-files ] && [ "${ZFORGE_NET:-}" = on ]; then shift; set -- diff-files --ignore-submodules=all "$@"; fi
   GIT_DIR="$FR" GIT_COMMON_DIR="$FR" XDG_CONFIG_HOME=/nonexistent \
-    GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 \
+    GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ATTR_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 \
     git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.sshCommand=false -c core.pager=cat \
     -c core.editor=true -c core.attributesFile=/dev/null -c diff.external= \
     -c credential.helper= -c 'credential.helper=!"$ZFORGE_GH" auth git-credential' -c protocol.ext.allow=never -c fetch.recurseSubmodules=false \
@@ -349,6 +351,49 @@ records_save() {
     if [ -f "$EV/$n" ] && [ ! -L "$EV/$n" ]; then cp -- "$EV/$n" "$REC_HOLD/$n" || return 1; fi
   done
 }
+# A settle commit (W128) that came while this job worked: what it took back does not come back with the copies this job
+# holds from before (`settle --held`, src/review/settled.ts: a commit's subject can be anyone's, so this only removes).
+# The held copies are compared with the records at the commit they came from (SETTLE_SINCE), never with a parent the
+# pusher chose. $1: the branch's tip. That commit not known, or more settle commits than a queue can give: the held
+# records are treated as removed.
+SETTLE_SINCE="${ZFORGE_CHANGE_START_TIP:-}"
+settled_record() {
+  local s list n f was left
+  [ -z "$SETTLE_SINCE" ] || fgit cat-file -e "$SETTLE_SINCE^{commit}" 2> /dev/null || SETTLE_SINCE=""
+  list="$(fgit log -E --topo-order -6 --format=%H --grep="^zforge: settle for $ID\$" "$1" --not "$BASE_SHA" ${SETTLE_SINCE:+"$SETTLE_SINCE"})" || return 1
+  [ -n "$list" ] || return 0
+  if [ -z "$SETTLE_SINCE" ] || [ "$(wc -l <<< "$list")" -gt 5 ]; then list=all; fi
+  for s in $list; do
+    for n in ai-review.json ai-review-replies.json ai-review-decisions.json ai-review-posted.json baseline.json network.json checkpoints.json; do
+      f="$EV/$n"
+      [ -f "$f" ] && [ ! -L "$f" ] || continue
+      was="$RUNS/settle-was/$n"
+      left="$RUNS/settle-now/$n"
+      mkdir -p "$RUNS/settle-was" "$RUNS/settle-now"
+      rm -f -- "$was" "$left"
+      if [ "$s" = all ]; then
+        cp -- "$f" "$was" || return 1
+      else
+        fgit cat-file blob "$SETTLE_SINCE:$f" > "$was" 2> /dev/null || continue
+        fgit cat-file blob "$s:$f" > "$left" 2> /dev/null || rm -f -- "$left"
+      fi
+      tcli settle --held "$f" --was "$was" --left "$left" || return 1
+    done
+  done
+}
+# True when the only Zforge-Verified-Code lines of $1..$2 (less what is under a commit in $3) are the "none" of settle commits (W128): they take trust away.
+settle_only() {
+  local c b list lines
+  list="$(fgit rev-list "$1..$2" --not "$BASE_SHA" "${@:3}")" || return 1
+  for c in $list; do
+    b="$(fgit log -1 --format=%B "$c")" || return 1
+    grep -q '^Zforge-Verified-Code' <<< "$b" || continue
+    [ "${b%%$'\n'*}" = "zforge: settle for $ID" ] || return 1
+    # No pipe into grep -q: it ends at the first match, and under pipefail the writer's SIGPIPE would hide the match.
+    lines="$(grep -a '^Zforge-Verified-Code' <<< "$b")" || return 1
+    ! grep -a -q -v -x 'Zforge-Verified-Code: none' <<< "$lines" || return 1
+  done
+}
 records_restore() {
   local n
   [ -n "$REC_HOLD" ] || return 0
@@ -370,6 +415,7 @@ pr_text() {
   code="$(code_sig "$RTIP" || true)"
   [[ "$code" =~ ^[0-9a-f]{64}$ ]] || code=""
   a=("$@")
+  [ -z "${FACTS:-}" ] || a+=(--facts "$FACTS")
   # The stage speaks of the code its facts were read from, never of a push that came after.
   [ -z "$st" ] || { [ -n "${TIP_CODE:-}" ] && [ "$TIP_CODE" != "$code" ]; } || a+=(--stage "$st")
   [ -z "$code" ] || a+=(--code "$code")
@@ -445,6 +491,34 @@ stamped_comment() {
   comment "<!-- zforge:stamped spec=${r[0]} plan=${r[1]} ticket=${r[2]} -->
 $text"
 }
+# Adds to the prompt of stage $1 the next free number and what zforge renamed (numbers note); without numberedFiles, or
+# when anything fails, nothing. No command substitution around fetch_tip: it makes $FR anew.
+numbers_note() {
+  local note=""
+  case "$1" in draft-plan | build | verify | ai-review) ;; *) return 0 ;; esac
+  grep -q numberedFiles "$ZFORGE_CONFIG" || return 0
+  { fetch_tip && base_full && note="$(tcli numbers note --git-dir "$FR" --tip "$RTIP" --base "$BASE_SHA" --change "$ID" --stage "$1" --repo "$GITHUB_REPOSITORY" --config "$ZFORGE_CONFIG")"; } \
+    || { echo "::warning::the numbered files could not be read for the prompt"; note=""; }
+  ZFORGE_PROMPT+="$note"
+}
+# Before a deploy (numbers deploy): numbered files are looked at once more, and the record that this deploy begins is
+# pushed on top of DEPLOY_TIP, which stays the commit that is deployed. It needs GitHub: before net_open_for_deploy.
+numbers_begin() {
+  local r="" c
+  grep -q numberedFiles "$ZFORGE_CONFIG" || return 0
+  if fetch_tip && [ "$RTIP" = "$DEPLOY_TIP" ] && base_full     && r="$(tcli numbers deploy --git-dir "$FR" --tip "$DEPLOY_TIP" --change "$ID" --default-branch "$DEFAULT_BRANCH" --repo "$GITHUB_REPOSITORY" --pr "$PR" --config "$ZFORGE_CONFIG")"; then
+    case "$r" in
+      none) return 0 ;;
+      stop) COMMENTED=1; return 1 ;;
+      "began "*)
+        c="${r#began }"
+        [[ "$c" =~ ^[0-9a-f]{40}$ ]] && tgit fetch -q --no-tags "$FR" "$c" && tgit update-ref "refs/remotes/origin/zforge/$ID" "$c" && tgit reset -q --mixed "$c" && return 0
+        ;;
+    esac
+  fi
+  stopped "the numbers of its files could not be checked, so nothing was deployed" "$(try_again)" "[run log]($RUN_URL)"
+  return 1
+}
 # A reviewer's STOP in checkpoints.json (checkpoint stops) holds back the step $1 (plan, build or done): returns 0 then,
 # its comment posted once; 1 when none holds. A person's /dismiss stop read here is persisted. A failed check holds back
 # and is not run again (CKPT_FAILED); PR_AT then names no state.
@@ -514,6 +588,200 @@ give_back() {
   commit="$(printf 'zforge: %s for %s\n\n%s\n' "$1" "$ID" "$2" | GIT_AUTHOR_NAME=zforge-bot GIT_AUTHOR_EMAIL=zforge-bot@zforge.invalid \
     GIT_COMMITTER_NAME=zforge-bot GIT_COMMITTER_EMAIL=zforge-bot@zforge.invalid fgit commit-tree "$tip^{tree}" -p "$tip")" || return 1
   fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID" || return 1
+}
+ROAD_ARGS=()
+ROAD_STOP=""
+ROAD_DIFF=""
+ROAD_FORMAT=""
+HANDLED_WHY="a commit pushed during the run carries a line that only zforge's own commits may carry (Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered, Zforge-Fix-Answer, Zforge-Road, Zforge-Deploy-Began or Zforge-Renumbered)"
+# The newest commit of zforge at $1 or before it with a line that matches $2 (format $3).
+road_commit_with() {
+  fgit log -E --all-match --topo-order -1 --format="$3" --grep="$(own_re)" --grep="$2" "$1" --not "$BASE_SHA"
+}
+ROAD_STOPPED='^Zforge-Road: stopped [0-9a-f]{64}$'
+# Sets ROAD_ARGS, what `facts` decides the road from, out of the fresh repo's refs/remotes/tip: the Zforge-Road lines of
+# the change's own commits, whether any commit of the branch ever touched the plan, the diff of a change built short,
+# and the times of the stop records that an approval must be later than. ROAD_STOP is the time of the newest one, only
+# while its code is the present one and no other code stood on the branch since. 1: a read failed.
+road_read() {
+  local log planned mb diff at stop c
+  ROAD_DIFF=""
+  log="$(own_log refs/remotes/tip --not "$BASE_SHA")" || return 1
+  planned="$(fgit log --full-history -1 --format=%H refs/remotes/tip --not "$BASE_SHA" -- "$EV/plan.md")" || return 1
+  if [ -n "$planned" ]; then planned=yes; else planned=no; fi
+  ROAD_ARGS=(--road-planned "$planned")
+  if grep -qx 'Zforge-Road: full' <<< "$log"; then
+    ROAD_ARGS+=(--road-line full)
+    c="$(road_commit_with refs/remotes/tip '^Zforge-Road: full$' %H)" && at="$(road_commit_with "$c" "$ROAD_STOPPED" %cI)" || return 1
+    [ -z "$at" ] || ROAD_ARGS+=(--road-full-stop "$at")
+  fi
+  if grep -qx 'Zforge-Road: short' <<< "$log"; then
+    # Against main as it was merged into the branch: newer than the job's start after an "Update branch".
+    fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/$DEFAULT_BRANCH:refs/remotes/main" \
+      && mb="$(fgit merge-base refs/remotes/main refs/remotes/tip)" && diff="$(mktemp "$RUNNER_TEMP/road.XXXXXX")" \
+      && fgit --attr-source=4b825dc642cb6eb9a060e54bf8d69288fbee4904 diff --raw --numstat -z --no-renames --no-ext-diff --no-textconv --ignore-submodules=none "$mb" refs/remotes/tip > "$diff" || return 1
+    ROAD_ARGS+=(--road-line short --road-diff "$diff")
+    ROAD_DIFF="$diff"
+  fi
+  ROAD_STOP=""
+  stop="$(road_commit_with refs/remotes/tip "$ROAD_STOPPED" %H)" || return 1
+  [ -n "$stop" ] || return 0
+  log="$(fgit log -1 --format=%B "$stop")" && c="$(fgit rev-list --first-parent "$stop..refs/remotes/tip")" || return 1
+  grep -qx "Zforge-Road: stopped $TIP_CODE" <<< "$log" || return 0
+  for c in $c; do [ "$(code_sig "$c")" = "$TIP_CODE" ] || return 0; done
+  ROAD_STOP="$(fgit log -1 --format=%cI "$stop")" || return 1
+  [ -z "$ROAD_STOP" ] || ROAD_ARGS+=(--road-stop "$ROAD_STOP")
+}
+# A commit of zforge on the tip this iteration read, with the lines $1, pushed with a lease; the workspace follows. With
+# $2 the change is accepted as built: the full check must not be completed by records of a verify run from before.
+road_commit() {
+  local tip idx tree commit blob
+  if [ -n "${2:-}" ]; then
+    [ ! -f "$EV/checkpoints.json" ] || tcli checkpoint drop --change "$ID" --id pre-done --config "$ZFORGE_CONFIG" > /dev/null || return 1
+    rm -f -- "$EV/review.md" "$EV/security.md"
+  fi
+  fresh_repo
+  tip="$(own_sha)" || return 1
+  [ "$tip" = "$TIP_SHA" ] || return 1
+  fgit fetch -q --no-tags "$ORIGIN_URL" "+refs/heads/zforge/$ID:refs/remotes/tip" || return 1
+  [ "$(fgit rev-parse refs/remotes/tip)" = "$tip" ] || return 1
+  idx="$(mktemp -d "$RUNNER_TEMP/idx.XXXXXX")/index" || return 1
+  GIT_INDEX_FILE="$idx" fgit read-tree "$tip" || return 1
+  if [ -n "${2:-}" ]; then
+    GIT_INDEX_FILE="$idx" fgit update-index --force-remove -- "$EV/review.md" "$EV/security.md" || return 1
+    if [ -f "$EV/checkpoints.json" ] && [ ! -L "$EV/checkpoints.json" ]; then
+      blob="$(fgit hash-object -w --no-filters --stdin < "$EV/checkpoints.json")" || return 1
+      GIT_INDEX_FILE="$idx" fgit update-index --add --cacheinfo "100644,$blob,$EV/checkpoints.json" || return 1
+    fi
+  fi
+  tree="$(GIT_INDEX_FILE="$idx" fgit write-tree)" || return 1
+  commit="$(printf 'zforge: road for %s\n\n%s\n' "$ID" "$1" | GIT_AUTHOR_NAME=zforge-bot GIT_AUTHOR_EMAIL=zforge-bot@zforge.invalid \
+    GIT_COMMITTER_NAME=zforge-bot GIT_COMMITTER_EMAIL=zforge-bot@zforge.invalid fgit commit-tree "$tree" -p "$tip")" || return 1
+  fgit push -q --force-with-lease="refs/heads/zforge/$ID:$tip" "$ORIGIN_URL" "$commit:refs/heads/zforge/$ID" || return 1
+  tgit fetch -q --no-tags "$FR" "$commit" || return 1
+  tgit update-ref "refs/remotes/origin/zforge/$ID" "$commit" || return 1
+  tgit reset -q --mixed "$commit"
+}
+# A comment of zforge about the road: the kind and what it needs.
+road_say() {
+  tcli gate --repo "$GITHUB_REPOSITORY" --pr "$PR" --requesters "${REQUESTERS:-}" --id "$ID" --tier "$TIER" --config "$ZFORGE_CONFIG" --kind "$@"
+}
+# Once per code (its marker): what a person is asked about a change that no longer fits the short road.
+road_stop_say() {
+  road_say road-stop --code "$1" --facts "$FACTS" || echo "::warning::the comment about the short road could not be posted"
+}
+# The AI review on the short road: what is missing on purpose, what it checks besides, and what was merged in.
+road_note() {
+  local n
+  fetch_tip && base_full && n="$(tcli update road-note --git-dir "$FR" --tip "$RTIP" --base "$BASE_SHA" --change "$ID" --road-diff "$ROAD_DIFF" --config "$ZFORGE_CONFIG")" && [ -n "$n" ] || return 1
+  ZFORGE_PROMPT+="$n"
+}
+# What the agent of stage $1 is told of the road; the skills say what it changes. The note of the AI review lists what
+# was merged in itself, so a turn of the merge line adds no second list.
+road_prompt() {
+  case "$1/$ZFORGE_ROAD" in
+    build/short | verify/short | ai-fix/short | ai-fix/over) ZFORGE_PROMPT+=" Road: short." ;;
+    build/full | verify/full | ai-fix/full) ZFORGE_PROMPT+=" Road: full." ;;
+    ai-review/full) ZFORGE_PROMPT+=" Road: full. A person accepted this change as built: plan.md is missing on purpose, and that is no finding." ;;
+    ai-review/short) road_note || { stopped "the note for the AI review of this small change could not be written, so the review did not run" "$(try_again)" "[run log]($RUN_URL)"; return 1; } ;;
+  esac
+}
+# A change waiting at the stop has no plan document, so no text may ask to approve one: the name of its wait instead of $1.
+road_wait() {
+  if [ "$1" = await-plan-approval ] && [ "$ZFORGE_ROAD" = over ]; then echo await-road; else echo "$1"; fi
+}
+# The deploy job on the short road: zforge's record stands in for the agent's pre-deploy checkpoint. It is saved on the
+# branch before the deploy job reads the tip it deploys.
+small_saved() {
+  [ "$ZFORGE_ROAD" = short ] || return 0
+  [ "${ZFORGE_LOCAL:-0}" != 1 ] || EV_AT="$(tgit rev-parse -q --verify HEAD)"
+  local attempt
+  if small_deploy; then
+    # As often as the other records are pushed: one dropped connection or a push in that second is no reason to stop.
+    PERSIST_SENT=-
+    for attempt in 1 2 3; do
+      if persist_evidence deploy ""; then PERSIST_SENT=""; return 0; fi
+      [ -n "$PERSIST_LEASE_FAIL${PERSIST_NET_FAIL:-}" ] || break
+    done
+    PERSIST_SENT=""
+  fi
+  stopped "the record before the deploy could not be saved, so nothing was deployed" "$(try_again)" "[run log]($RUN_URL)"
+  return 1
+}
+# A label that came too late or sits on a high-risk change, or that opened the short road after "spec ready", is told
+# once; the CLI says whether there is anything to say.
+road_late() {
+  local planned=""
+  [ ! -f "$EV/plan.md" ] || planned=--planned
+  [ -z "$PR" ] || { [ "$ZFORGE_ROAD" != short ] && [[ "$FACTS" != *'"asked":true'* ]]; } || gate road-ignored --facts "$FACTS" $planned
+}
+# The facts could not be read. A deploy job of a change built short says what that leaves open.
+facts_failed() {
+  [ -n "${DEPLOY_JOB:-}" ] && [[ " ${ROAD_ARGS[*]} " == *' --road-line short '* ]] || return 0
+  stopped "GitHub or the records of this change could not be read, so zforge cannot tell whether it still takes the short road; nothing was deployed" "$(try_again)" "[run log]($RUN_URL)"
+}
+# The deploy on the short road asks for zforge's own record: only for this code, with its tests and AI review green.
+small_deploy() {
+  [ "$CODE_OK" = yes ] && [ "$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).aiReview?.green===true))' "$FACTS")" = true ] || return 1
+  tcli checkpoint small-deploy --change "$ID" --code "$TIP_CODE" --config "$ZFORGE_CONFIG" > /dev/null
+}
+# Stage await-plan-approval of a change that grew (road over), before anything else touches the branch. 0: accepted and
+# recorded (read the branch again); 1: it waits for a person; 2: the record could not be saved.
+road_over() {
+  if [ "$(node -e 'process.stdout.write(String(JSON.parse(process.argv[1]).road?.accepted===true))' "$FACTS")" = true ]; then
+    # The comment first: without it the line in the commit does not count (acceptedAsBuilt).
+    road_say road-accepted --code "$TIP_CODE" && road_commit $'Zforge-Road: full\nZforge-Verified-Code: none' accepted || return 2
+    return 0
+  fi
+  [ -n "$ROAD_STOP" ] || road_commit "Zforge-Road: stopped $TIP_CODE" || return 2
+  road_stop_say "$TIP_CODE"
+  return 1
+}
+# Stage verify on the short road: zforge's tests and the evidence check alone. 0: verified, next pass; 1: the verify agent
+# runs in this pass (red tests, incomplete evidence, or nothing that can be recorded); 2: the records could not be saved.
+short_verify() {
+  local attempt pok="" raced="" stage=verify
+  TESTS_RAN="" TESTED_SIG="" SYNC_FAILED="" FMT_COMMITTED="" SHORT_SAVED=""
+  sync_to_pushed || return 1
+  # What the build pass and zforge's tests left is no news; a fix run reports nothing itself (AGENT_UNSEEN).
+  [ -z "${AGENT_UNSEEN:-}" ] || [ -z "$DISCARDED" ] || side_comment "$(discarded_note)"
+  AGENT_UNSEEN=""
+  # A format commit here voids nothing: no review was made before it. ROAD_FORMAT: set where there is a format step.
+  [ -z "${ROAD_FORMAT:-}" ] || "$ROAD_FORMAT"
+  tested_code
+  [ -n "$TESTED_SIG" ] && [ -z "$DEPS_STALE" ] || return 1
+  # The formatter, and then the tests, ran the repository's code: a new copy of the CLI each time.
+  extract_trusted && trusted_tests && extract_trusted || return 1
+  if grep -q '"stop"' "$EV/checkpoints.json" 2> /dev/null; then
+    tcli checkpoint stops --change "$ID" --code "$TESTED_SIG" ${PR:+--pr "$PR" --repo "$GITHUB_REPOSITORY"} --config "$ZFORGE_CONFIG" > /dev/null || echo "::warning::the STOP records could not be refreshed"
+  fi
+  tcli evidence verify --change "$ID" --exclude deploy.json --config "$ZFORGE_CONFIG" || return 1
+  PERSIST_SENT=-
+  for attempt in 1 2 3; do
+    if persist_evidence verify "$TIP_SHA"; then pok=1; break; fi
+    if [ -n "$PERSIST_LEASE_FAIL" ]; then raced=1; elif [ -z "${PERSIST_NET_FAIL:-}" ]; then break; fi
+  done
+  PERSIST_SENT=""
+  SHORT_SAVED="$pok"
+  if [ -z "$pok" ]; then
+    if [ -n "${PERSIST_HANDLED:-}" ]; then
+      PRE_HEAD="$TIP_SHA" PRE_REMOTE_TIP="$TIP_SHA" REWIND_PENDING=1
+      rewind_unpersisted "$HANDLED_WHY"
+    else
+      stopped "the records of step verify could not be saved" "$(try_again)" "[run log]($RUN_URL)"
+    fi
+    return 2
+  fi
+  if [ -n "$raced" ]; then
+    raced_note verify
+    LAST=""
+  fi
+  [ -z "$PERSIST_FORGED" ] || comment "**An earlier verification no longer counts.**
+
+zforge cleared the verification record at step \`verify\`: a commit pushed during the run carries a \`Zforge-Verified-Code\` line, which only zforge's own record commits may carry (or the commits pushed during the run could not be read). zforge did not trust it, and a later run verifies the code again."
+  # After a race the branch is read again first: nobody has measured the code that came in.
+  [ "$PERSIST_VCODE" != none ] || { [ -n "$raced" ]; return; }
+  [ "$(type -t own_verified)" != function ] || own_verified
 }
 EV="zforge-evidence/$ID"
 RUNS="$RUNNER_TEMP/zforge-runs"
@@ -678,6 +946,22 @@ extract_trusted() {
   TDIR="$d"
   export ZFORGE_CONFIG="$TDIR/zforge.yaml"
 }
+read_agent() {
+  AGENT_MODEL=""
+  AGENT_EFFORT=""
+  if ! { extract_trusted && AGENT_MODEL="$(tcli agent-model --config "$ZFORGE_CONFIG")" \
+    && case "$AGENT_MODEL" in *$'\n'*) false ;; model=*) ;; *) false ;; esac; }; then
+    echo "::error::the agent's model could not be read from zforge.yaml on the default branch; check agents in zforge.yaml there, then comment /zforge"
+    return 1
+  fi
+  AGENT_MODEL="${AGENT_MODEL#model=}"
+  if ! { AGENT_EFFORT="$(tcli agent-model --effort --config "$ZFORGE_CONFIG")" \
+    && case "$AGENT_EFFORT" in effort= | effort=low | effort=medium | effort=high | effort=xhigh | effort=max) ;; *) false ;; esac; }; then
+    echo "::error::the agent's effort could not be read from zforge.yaml on the default branch; check effort in zforge.yaml there, or the installed zforge is older than the workflow (run zforge update), then comment /zforge"
+    return 1
+  fi
+  AGENT_EFFORT="${AGENT_EFFORT#effort=}"
+}
 extract_trusted
 # meta.json's tier, or low when it is missing or unreadable. Only ever used as a FLOOR: meta.json is a record the
 # agent can write, so the effective tier is always re-derived from trusted sources (effective_tier).
@@ -757,6 +1041,8 @@ evidence_times() {
   CI_COMMITS=""
   CI_ROUNDS=0
   TIP_SHA=""
+  ROAD_STOP=""
+  ROAD_ARGS=(--road-planned no)
   fresh_repo
   own="$(own_sha)" || return 1
   if [ -n "$own" ]; then
@@ -775,6 +1061,10 @@ evidence_times() {
     fi
     IFS=, read -r TICKET_CHANGED_AT SPEC_SENT PLAN_SENT SPEC_AT PLAN_AT <<< "$at"
     TIP_CODE="$(code_sig refs/remotes/tip)" || return 1
+    if ! road_read; then
+      stopped "the records of the short road on zforge/$ID could not be read" "$(try_again)" "No agent was run. [run log]($RUN_URL)"
+      exit 1
+    fi
     if [ "$(verified_trailer refs/remotes/tip)" = "$TIP_CODE" ]; then
       CODE_OK=yes
       VERIFIED_AT="$(verified_since "$TIP_CODE")"
@@ -864,8 +1154,10 @@ review_commits() {
 }
 # Trusted run facts for the current iteration. Sets FACTS.
 compute_facts() {
-  local args=(--change "$ID" --tier "$TIER" --config "$ZFORGE_CONFIG" --code-verified "$CODE_OK")
-  if [ -n "$PR" ]; then args+=(--pr "$PR" --repo "$GITHUB_REPOSITORY" --review-commits "$REVIEW_COMMITS"); fi
+  local args=(--change "$ID" --tier "$TIER" --config "$ZFORGE_CONFIG" --code-verified "$CODE_OK" --repo "$GITHUB_REPOSITORY")
+  if [ -n "$PR" ]; then args+=(--pr "$PR" --review-commits "$REVIEW_COMMITS"); fi
+  args+=("${ROAD_ARGS[@]}")
+  if [ -n "$ISSUE" ]; then args+=(--issue "$ISSUE"); fi
   # The client's CI: without commits the CI fact is unknown (never green).
   if [ "${ZFORGE_CI:-}" = 1 ] && [ -n "$PR" ] && [ -n "${CI_COMMITS:-}" ]; then args+=(--ci-commits "$CI_COMMITS" --ci-rounds "${CI_ROUNDS:-0}" --ci-waited "${CI_WAITED:-no}"); fi
   if [ -n "$SPEC_AT" ]; then args+=(--spec-written-at "$SPEC_AT"); fi
@@ -876,8 +1168,16 @@ compute_facts() {
   if [ -n "${VERIFIED_AT:-}" ]; then args+=(--code-verified-at "$VERIFIED_AT"); fi
   if [ -n "${TICKET_CHANGED_AT:-}" ]; then args+=(--ticket-changed-at "$TICKET_CHANGED_AT"); fi
   # The tip's CODE SIG: an AI review record counts only for the code it reviewed (AI review on: FX_AI).
-  if [ -n "$FX_AI" ] && [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]]; then args+=(--code "$TIP_CODE"); fi
-  FACTS="$(tcli facts "${args[@]}")"
+  # Without --code nothing counts as reviewed: so a review this job still owes (NEEDS_REVIEW) runs, over the whole change.
+  if [ -n "$FX_AI" ] && [[ "$TIP_CODE" =~ ^[0-9a-f]{64}$ ]] && { [ -z "${NEEDS_REVIEW:-}" ] || [ "$TIP_CODE" = "${OWN_REVIEWED:-}" ]; }; then args+=(--code "$TIP_CODE"); fi
+  # The branch for what a person accepted (stillAccepted); fetched again when a push since emptied the fresh repo.
+  if [ -n "$FX_AI" ] && [ -n "${TIP_SHA:-}" ]; then
+    fgit cat-file -e "$TIP_SHA^{commit}" 2> /dev/null || { base_full && fgit fetch -q --no-tags "$ORIGIN_URL" "$TIP_SHA"; } 2> /dev/null || true
+    args+=(--git-dir "$FR" --tip "$TIP_SHA")
+  fi
+  FACTS="$(tcli facts "${args[@]}")" || { facts_failed; exit 1; }
+  ZFORGE_ROAD="$(node -e 'const r=JSON.parse(process.argv[1]).road?.road;process.stdout.write(["short","over","full"].includes(r)?r:"normal")' "$FACTS")" || exit 1
+  export ZFORGE_ROAD
 }
 # EVIDENCE PERSISTENCE (the only way trusted evidence reaches the remote). In a fresh authenticated repo: start
 # from the remote zforge/<id> tip (or BASE_SHA when the branch does not exist), add every flat regular file of the
@@ -910,7 +1210,11 @@ ev_follow() {
   EV_AT="$to"
 }
 persist_evidence() {
-  local stage="$1" ref="$2" tip base idx tree commit f name blob old changed="" art msg n bsig vcode now
+  local stage="$1" ref="$2" tip base idx tree commit f name blob old changed="" art msg n bsig vcode now road=""
+  # The record that the change was built on the short road: without it the change would read as one that still needs a
+  # plan, and would never be measured. Every commit that holds a result of zforge's own tests carries it (verify too: an
+  # agent can push a test result of its own, which would count as built).
+  case "$stage" in build | verify) [ "$ZFORGE_ROAD" != short ] || [ -z "$TESTS_RAN" ] || road="Zforge-Road: short" ;; esac
   # A symlinked evidence folder (or zforge-evidence) is refused: its files would come from elsewhere.
   if [ -L zforge-evidence ] || [ -L "$EV" ]; then
     echo "::error::the evidence folder is a symlink"
@@ -941,6 +1245,7 @@ persist_evidence() {
     # BASE_SHA's history: the trailer scans read only this change's own commits (M1).
     base_full || return 1
     base="$tip"
+    settled_record "$base" || return 1
     ev_follow "$base" || return 1
   else
     fetch_base || return 1
@@ -976,14 +1281,20 @@ persist_evidence() {
     PERSIST_FORGED=1
     vcode=none
   elif [ "$ref" != "$base" ]; then
-    if ! n="$(fgit log --format=%B "$ref..$base" --not "$BASE_SHA")" || grep -q '^Zforge-Verified-Code' <<< "$n"; then
+    # While conflicts are solved, the commits under the marker merge are zforge's own (a renaming among them). Without
+    # the marker the range cannot be read. A settle commit's "none" is no forgery. It takes trust away: only a verify run,
+    # whose own tests decide, records then.
+    [ -z "${RESOLVING:-}" ] || resolve_marker || true
+    if ! n="$(fgit log --format=%B "$ref..$base" --not "$BASE_SHA" ${RESOLVING:+"$RESOLVE_AT"})"; then
       PERSIST_FORGED=1
       vcode=none
+    elif grep -q '^Zforge-Verified-Code' <<< "$n"; then
+      if ! settle_only "$ref" "$base" ${RESOLVING:+"$RESOLVE_AT"}; then PERSIST_FORGED=1 vcode=none; elif [ "$stage" != verify ]; then vcode=none; fi
     fi
     # I2: a commit pushed during an agent run that carries a Zforge-Command-Handled, -Ticket-Sig, -Usage-Limit, -Fix-Unanswered or -Fix-Answer line (only
     # zforge writes them; zforge run refuses them too) fails the persist, and the run is rewound.
-    if [ -z "${LOCAL_MODE:-}" ] && grep -Eq '^Zforge-(Command-Handled|Ticket-Sig|Usage-Limit|Fix-Unanswered|Fix-Answer):' <<< "${n:-}"; then
-      echo "::error::a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered or Zforge-Fix-Answer line"
+    if [ -z "${LOCAL_MODE:-}" ] && grep -Eq '^Zforge-(Command-Handled|Ticket-Sig|Usage-Limit|Fix-Unanswered|Fix-Answer|Road|Deploy-Began|Renumbered):' <<< "${n:-}"; then
+      echo "::error::a commit pushed during the run carries a Zforge-Command-Handled, Zforge-Ticket-Sig, Zforge-Usage-Limit, Zforge-Fix-Unanswered, Zforge-Fix-Answer, Zforge-Road, Zforge-Deploy-Began or Zforge-Renumbered line"
       PERSIST_HANDLED=1
       return 1
     fi
@@ -1052,7 +1363,7 @@ persist_evidence() {
   # pushes), a trusted commit is always created on top, so the pushed range is covered with the real date.
   PERSIST_VCODE="$vcode"
   PERSIST_CODE="$bsig"
-  if [ "$tree" = "$(fgit rev-parse "$base^{tree}")" ] && [ -z "$changed" ] && [ "$base" = "$ref" ] && [ "$(verified_trailer "$base")" = "$vcode" ]; then
+  if [ -z "$road" ] && [ "$tree" = "$(fgit rev-parse "$base^{tree}")" ] && [ -z "$changed" ] && [ "$base" = "$ref" ] && [ "$(verified_trailer "$base")" = "$vcode" ]; then
     PERSISTED="$base"
     return 0
   fi
@@ -1061,6 +1372,7 @@ persist_evidence() {
   msg="$msg"$'\n'"Zforge-Verified-Code: $vcode"
   # The ticket snapshot's signature is carried by every persist commit, so a line an agent pushed never stands newest.
   if [[ "${TICKET_SNAP:-}" =~ ^[0-9a-f]{64}$ ]]; then msg="$msg"$'\n'"Zforge-Ticket-Sig: $TICKET_SNAP"; fi
+  [ -z "$road" ] || msg="$msg"$'\n'"$road"
   PERSIST_VCODE="$vcode"
   commit="$(printf '%s
 ' "$msg" | GIT_AUTHOR_NAME=zforge-bot GIT_AUTHOR_EMAIL=zforge-bot@zforge.invalid     GIT_COMMITTER_NAME=zforge-bot GIT_COMMITTER_EMAIL=zforge-bot@zforge.invalid fgit commit-tree "$tree" -p "$base")" || return 1
@@ -1079,6 +1391,8 @@ persist_evidence() {
 # The trusted commit $1 (in $FR) is on the remote.
 persist_landed() {
   [ -z "$EV_AT" ] || EV_AT="$1"
+  # Its records are settled ones: an older settle commit has nothing to say about them.
+  SETTLE_SINCE="$1"
   PERSISTED="$1"
   PERSIST_CREATED="$1"
   tgit fetch -q --no-tags "$FR" "$1" || return 1
@@ -1377,6 +1691,7 @@ step_words() {
   esac
 }
 comment() {
+  [ -n "$1" ] || return 0
   COMMENTED=1
   # To the log too: before the spec's pull request exists there is nowhere else to say why the run stopped.
   local m="${1//[$'\r\n']/ }"
@@ -2131,7 +2446,9 @@ net_agent_report() {
 net_prompt() {
   net_active || return 0
   local l
-  l="$(tcli net line --record "$EV/network.json" --mode "$(cat -- "$NETD/mode")" 2> /dev/null | head -n 1)" || l=""
+  # Its first line. No pipe into head: head ends early, and under pipefail the writer's SIGPIPE would lose the note.
+  l="$(tcli net line --record "$EV/network.json" --mode "$(cat -- "$NETD/mode")" 2> /dev/null)" || l=""
+  l="${l%%$'\n'*}"
   [ -n "$l" ] || return 0
   printf -v ZFORGE_PROMPT '%s
 
