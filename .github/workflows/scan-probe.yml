@@ -1,0 +1,22 @@
+name: scan-probe
+on:
+  push:
+    branches: ['claude/project-thread-ss099e']
+permissions: { contents: read }
+jobs:
+  sums:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, windows-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir b && gh release download v2.0.3 -R betterleaks/betterleaks -D b
+          (cd b && sha256sum --ignore-missing -c checksums.txt)
+          t=tar; [ "$RUNNER_OS" = Windows ] && t="$SYSTEMROOT/System32/tar.exe"
+          for f in b/*.tar.gz b/*.zip; do
+            d="x/$(basename "$f")"; mkdir -p "$d"
+            "$t" -xf "$f" -C "$d" || { echo "cannot unpack $f"; continue; }
+            find "$d" -name 'betterleaks*' -type f -exec sha256sum {} +
+          done
