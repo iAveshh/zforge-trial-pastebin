@@ -1,0 +1,79 @@
+{
+  "round": 1,
+  "codeSig": "8b3febaebab5003d739dfebb35768c2f9a3a813608bd489da2be7fd1104dc6cf",
+  "at": "2026-12-31T13:43:03.367Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "8b3febaebab5003d739dfebb35768c2f9a3a813608bd489da2be7fd1104dc6cf",
+      "at": "2026-12-31T13:43:03.367Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires 0 for an empty line. shared/countColumns.ts:3 returns 0; the test asserts it and the file's 4 tests passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires 1 for \"a\". The count starts at 1 with no comma to add; the test asserts 1 and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires 3 for \"a,b,c\". Two commas outside quotes add 2; the test asserts 3 and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires 2 for '\"x,y\",z'. Lines 13-14 skip commas while quoted; the test asserts 2 and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires 3 for \"a,,b\". Each comma adds 1; the test asserts 3 and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires 2 for \"a,\". The trailing comma adds 1; the test asserts 2 and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Requires tests in shared/test/ for criteria 1-6. The file's 4 tests assert all six inputs, and test-output.txt shows all 4 passed.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "adds a pure function that nothing in the app calls yet; no shared state or write path"
+  },
+  "prSha": "e589feacdd4c694d759164e388a9c60188ba324b23570feea857133adcfc5dca",
+  "inputsSha": "56a76c5185e89f888c07d46e97ec39fe3cbeefd60641c81191af99eafe183b81"
+}
