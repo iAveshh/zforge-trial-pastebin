@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness",
+    "summary": "",
+    "at": "2026-12-31T13:18:49.648Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer approved: claims about existing files check out, scope matches the ticket, no document or test becomes wrong, a plain revert is a full rollback, no contradictions. No spec changes.",
+    "at": "2026-12-31T13:19:08.055Z",
+    "verdict": "approve"
+  }
+]
