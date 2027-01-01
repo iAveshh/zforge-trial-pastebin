@@ -1,8 +1,8 @@
 # Review: issue-182
 
-Result: the change meets the spec. No findings to fix, none open.
+Result: the change still meets the spec after the default branch was merged in. No findings to fix, none open.
 
-Reviewed the diff from the base commit: `shared/countWords.ts` and `shared/test/countWords.spec.ts`, both new.
+Reviewed the diff against the current base: `shared/countWords.ts` and `shared/test/countWords.spec.ts`, both new.
 
 ## Acceptance criteria
 
@@ -17,5 +17,9 @@ Reviewed the diff from the base commit: `shared/countWords.ts` and `shared/test/
 
 - Matches the design: counts matches of `/\S+/g`, returns 0 when there are none.
 - No dead code, no unrelated changes. Nothing calls the helper, as the spec says.
-- No name clash: only the new files mention `countWords`.
-- The recorded test and check run passed and includes the five new tests.
+- No clash with the merge: no other file outside the evidence mentions `countWords`.
+
+## Runs after the merge
+
+- `npm run test:factory`: passed, including the five new tests.
+- `npm run check:factory`: passed.

@@ -42,17 +42,31 @@
     "verdict": "approve"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run",
+    "summary": "",
+    "at": "2027-01-01T08:59:13.116Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change matches the spec, five tests cover the criteria and pass, review and security notes agree with the code, and nothing is open.",
+    "at": "2027-01-01T08:59:27.433Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "advisorError": "no advisor tool is available in this run",
     "summary": "",
-    "at": "2027-01-01T08:33:44.384Z"
+    "at": "2027-01-01T08:59:37.485Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "APPROVE: evidence complete for this stage; a new unused pure helper with no data, configuration or dependency change, and a plain revert rolls it back.",
-    "at": "2027-01-01T08:34:00.727Z",
+    "summary": "APPROVE: evidence is complete; a new unused helper with no data, configuration or dependency change, and reverting it is a full rollback.",
+    "at": "2027-01-01T09:00:00.262Z",
     "verdict": "approve"
   }
 ]
