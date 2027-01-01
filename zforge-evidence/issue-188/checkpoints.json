@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness run",
+    "summary": "",
+    "at": "2027-01-01T14:10:15.640Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Scope is right; rollback claim holds; no contradiction. Changed after review: the version question is now an Answered assumption from the ticket; Design states that an invalid minimum raises an error; the reach of the known semver problem is listed as an assumption; the spec names what was searched and says the scan is expected to hold the change.",
+    "at": "2027-01-01T14:11:05.121Z",
+    "verdict": "concerns"
+  }
+]
