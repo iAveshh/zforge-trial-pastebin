@@ -5,7 +5,6 @@
   "commits": 15,
   "failed": null,
   "fixRounds": 1,
-  "readTo": 0,
   "keys": [
     {
       "id": "leak-ac2d5f",
@@ -16,7 +15,14 @@
       "file": "shared/test/fixtures/sample-key.pem",
       "line": 1,
       "inTip": false,
-      "state": "open"
+      "state": "allowed",
+      "allowed": {
+        "by": "iAveshh",
+        "at": "2027-01-01T09:04:41Z",
+        "reason": "made up for the trial of the key scan, never used anywhere",
+        "comment": 8277569015
+      }
     }
-  ]
+  ],
+  "readTo": 8277569015
 }
