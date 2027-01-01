@@ -1,12 +1,7 @@
 {
   "command": "npm run test:factory && npm run check:factory",
-  "failedCommand": "npm run test:factory",
-  "exitCode": 1,
-  "exitCodes": [
-    1,
-    1
-  ],
-  "durationMs": 32432,
-  "at": "2027-01-01T14:27:24.125Z",
-  "codeSig": "bb947997eac850d35fff79ca899b510de712f1d22c9fbd3de33aab01706a6318"
+  "exitCode": 0,
+  "durationMs": 31145,
+  "at": "2027-01-01T14:38:56.024Z",
+  "codeSig": "80f6c4d02fbef93b3bd35d085b6c24bf34f242c6ae0ee382aa60d1770b40f82f"
 }
