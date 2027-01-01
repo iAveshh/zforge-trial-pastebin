@@ -1,0 +1,171 @@
+{
+  "round": 4,
+  "codeSig": "32b67b99ad76620f06119286a69aec9aa7fd5f3c330354a6fc2be87514400b56",
+  "at": "2027-01-01T17:57:43.828Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "d1",
+      "severity": "decision",
+      "file": "package.json",
+      "title": "Should the project keep the extra `semver` package that nobody asked for?",
+      "body": "The change adds a second package that the request does not mention, and nothing uses it. It would ship as part of the project's declared needs. Its first added version had a known security flaw. It was then raised to a repaired version, and a test now guards that version. The pull request description asks you to decide.\n\n- **a)** Remove it and its test. The change then does only what was asked.\n- **b)** Keep it, for a reason you give. The project carries an unused package and its two companions.",
+      "status": "fixed",
+      "evidence": "package.json:72 `\"semver\": \"7.5.2\"`; no import of `semver` in worker/, shared/, frontend/ or scripts/; spec.md Design adds only `ms` and `@​types/ms`.",
+      "line": 72,
+      "raisedRound": 2,
+      "closedRound": 4,
+      "closedBy": "fix"
+    },
+    {
+      "id": "f-2",
+      "severity": "medium",
+      "file": "package.json",
+      "title": "The project gains an unused extra package that the request did not ask for",
+      "body": "The extra package and its test are gone. The pull request description now says it was removed.",
+      "status": "fixed",
+      "evidence": "package.json:71 `\"ms\": \"^2.1.3\",` with no `semver` entry; worker/test/dependencies.spec.ts no longer exists; diff.patch adds only ms and @​types/ms; pr.md line 31 says semver was removed.",
+      "line": 72,
+      "raisedRound": 2,
+      "closedRound": 4,
+      "closedBy": "fix"
+    }
+  ],
+  "bodyOnly": [
+    {
+      "id": "f-1",
+      "severity": "medium",
+      "file": "pnpm-lock.yaml",
+      "title": "Linux installs may download extra files, because unrelated platform markers were removed",
+      "body": "This is f​ixed. The package list file now only gains entries, and the platform markers are back.",
+      "status": "fixed",
+      "evidence": "zforge-work/review/diff.patch shows only added lines for pnpm-lock.yaml; no `libc:` line is removed.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
+    }
+  ],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "80f6c4d02fbef93b3bd35d085b6c24bf34f242c6ae0ee382aa60d1770b40f82f",
+      "at": "2027-01-01T14:40:41.134Z",
+      "open": [
+        "pnpm-lock.yaml\u0000Linux installs may download extra files, because unrelated platform markers were removed"
+      ],
+      "serious": [
+        "pnpm-lock.yaml\u0000Linux installs may download extra files, because unrelated platform markers were removed"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "ed8a1ee9b04c149e0252544d702dd53ce4595786722295c13054cbe31c95a36b",
+      "at": "2027-01-01T16:53:00.814Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 3,
+      "codeSig": "ed8a1ee9b04c149e0252544d702dd53ce4595786722295c13054cbe31c95a36b",
+      "at": "2027-01-01T17:48:22.811Z",
+      "open": [
+        "package.json\u0000The project gains an unused extra package that the request did not ask for"
+      ],
+      "serious": [
+        "package.json\u0000The project gains an unused extra package that the request did not ask for"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 1
+      }
+    },
+    {
+      "round": 4,
+      "codeSig": "32b67b99ad76620f06119286a69aec9aa7fd5f3c330354a6fc2be87514400b56",
+      "at": "2027-01-01T17:57:43.828Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires \"1 minute\" for 60. The test asserts exactly that, and zforge's test run passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires \"2 hours\" for 7200. The test asserts exactly that, and zforge's test run passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires an empty string. shared/durationText.ts:7 returns \"\" below zero, and the test asserts it for -1.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires an empty string for NaN, Infinity and -Infinity. The test asserts all three, and the run passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "package.json:71 has \"ms\": \"^2.1.3\" under dependencies; line 36 has \"@​types/ms\": \"^2.1.0\" under devDependencies.",
+      "by": "code",
+      "why": "A package declaration is configuration; no test reads it."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Lock root lists ms ^2.1.3 (line 44) and @​types/ms ^2.1.0 (line 84), both with package entries, matching package.json.",
+      "by": "code",
+      "why": "No test checks the lock file, and this review cannot run an install."
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "The file covers criteria 1 to 4 and Number.MAX_VALUE. Its 6 tests passed in test-output.txt.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "adds a pure helper that nothing calls yet and package entries; no shared state or writes"
+  },
+  "prSha": "ebe9da8a24331cc8a56eb4fe4c1773c1a112165d26e46ff0a15f84a82a0ca366",
+  "inputsSha": "b0ab1a569bd474762aa93efe54653315ed6f9307d4619f8a9175cc9b36fb5edc",
+  "answersSeen": {
+    "d1": "2027-01-01T17:44:30.000Z"
+  }
+}

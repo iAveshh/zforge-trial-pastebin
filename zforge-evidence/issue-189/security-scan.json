@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "scannedTip": "87cc92076b97ff0fed053f8d904d8eb1d4b19c0e",
+  "base": "bf3ed746e4d51506f8a48d83de65178e16833ad8",
+  "commits": 29,
+  "failed": null,
+  "fixRounds": 1,
+  "readTo": 0,
+  "packages": {
+    "state": "checked",
+    "of": "19523d1deac9a5362f3e3d541a086811bc649230877960175b7e243b4033f50d",
+    "failed": null,
+    "files": 1,
+    "existing": 15,
+    "found": [
+      {
+        "id": "pkg-c70c95",
+        "kind": "problem",
+        "level": "stop",
+        "ecosystem": "npm",
+        "name": "semver",
+        "version": "7.3.7",
+        "file": "pnpm-lock.yaml",
+        "problem": "GHSA-c2qf-rxjj-qqgw",
+        "title": "semver vulnerable to Regular Expression Denial of Service",
+        "severity": 7.5,
+        "fixed": [
+          "7.5.2"
+        ],
+        "state": "gone"
+      }
+    ]
+  },
+  "keys": []
+}
