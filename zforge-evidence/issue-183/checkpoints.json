@@ -26,5 +26,33 @@
     "summary": "Plan covers criteria 1 to 7, tests first, token lengths correct, no existing test breaks. Non-blocking gap: lower-case prefix and preceding characters untested; added two tests for these.",
     "at": "2027-01-01T08:25:35.570Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness.",
+    "summary": "",
+    "at": "2027-01-01T08:59:39.025Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Code is sound against the spec locally. The fix for a rare criterion 2 gap may not be on the pull request because the push was rejected; confirm the branch holds it before merging. Test tokens are built at run time, unlike the spec; disclosed and reasonable. The reviewer could not inspect git.",
+    "at": "2027-01-01T09:00:05.626Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness.",
+    "summary": "",
+    "at": "2027-01-01T09:00:10.305Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Deploy risk of the helper is low: nothing uses it, no data changes, a revert undoes it. The rare-case fix may be missing from the branch because the push was rejected, and the new remote commits were not reviewed. Before deploy or merge, confirm the branch holds the fix and its test and look at the other new commits.",
+    "at": "2027-01-01T09:00:35.801Z",
+    "verdict": "concerns"
   }
 ]
