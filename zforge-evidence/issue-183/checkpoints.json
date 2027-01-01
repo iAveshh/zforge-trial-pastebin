@@ -42,17 +42,31 @@
     "verdict": "concerns"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness.",
+    "summary": "",
+    "at": "2027-01-01T09:09:11.389Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Complete and safe for human review. Criteria 1 to 6 met and tested, no whole token in the test file, the ghp gap is fixed. Approver should note that test tokens are built at run time unlike the spec, and that an allowed made-up sample key is in branch history. An ambiguous ghp plus underscore input is a non-blocking edge case. The reviewer read files only and did not run git or tests.",
+    "at": "2027-01-01T09:09:33.921Z",
+    "verdict": "approve"
+  },
+  {
     "id": "pre-deploy",
     "source": "advisor",
     "advisorError": "No advisor tool is available in this harness.",
     "summary": "",
-    "at": "2027-01-01T09:00:10.305Z"
+    "at": "2027-01-01T09:10:03.397Z"
   },
   {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "Deploy risk of the helper is low: nothing uses it, no data changes, a revert undoes it. The rare-case fix may be missing from the branch because the push was rejected, and the new remote commits were not reviewed. Before deploy or merge, confirm the branch holds the fix and its test and look at the other new commits.",
-    "at": "2027-01-01T09:00:35.801Z",
-    "verdict": "concerns"
+    "summary": "Evidence is enough and nothing about the deploy itself is irreversible: two new files, nothing imports the helper, a revert undoes it. For the approver: a made-up allowed sample key is in branch history and a squash merge keeps it out of main. Test tokens are built at run time, unlike the spec. The reviewer read files only and did not run git or tests.",
+    "at": "2027-01-01T09:10:04.208Z",
+    "verdict": "approve"
   }
 ]

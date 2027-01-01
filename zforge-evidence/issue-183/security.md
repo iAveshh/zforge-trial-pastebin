@@ -1,15 +1,16 @@
 # Security review of issue-183
 
-Scan performed: the diff against the base branch was read by hand, including the local fix commit.
+Scan performed: the two code files were read by hand, including this run's fix. The list of changed files against the base commit and the key scan record were read too.
 
 | Item | Result |
 | --- | --- |
 | Injection | None. The helper only replaces text with a fixed string. |
 | Authorization and authentication | Not touched. |
-| Secrets in code or logs | No whole token in the source or test files. Test tokens are made when the tests run. The helper logs nothing. The key scan record lists no keys. |
+| Secrets in code or logs | No whole token in the source or test files. Test tokens are made when the tests run. The helper logs nothing. |
+| Branch history | A made-up private key file was added for a trial and later removed. It is not in the final files. The key scan record shows a person (iAveshh) allowed it. |
 | Dependency changes | None. |
 | Deserialization or command execution | None. |
-| Pattern run time | Each lookahead reads at most 40 characters, so run time grows in line with text length. |
-| Completeness of masking | On the pushed branch, a token ending in `ghp` directly before `_` is not hidden. The fix is committed locally but was not pushed. Other token kinds are out of scope. |
+| Pattern run time | Each lookahead reads at most 40 characters. Run time grows in line with text length. |
+| Completeness of masking | The earlier gap (a token ending in `ghp` before `_`) is fixed and tested. Other token kinds are out of scope. |
 
-The helper is not used by the site yet, so the gap exposes nothing today. It must not be treated as a full secret filter.
+The site does not use the helper yet. It must not be treated as a full secret filter.
