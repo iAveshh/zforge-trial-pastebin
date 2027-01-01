@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness (advisor.enabled is false)",
+    "summary": "",
+    "at": "2027-01-01T08:19:30.132Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "No missing items, no docs or tests become wrong. Concerns: the longer-run rule goes beyond the ticket; rollback should mention history. Spec now says the ticket is silent on longer runs (kept as open question with a default) and that only a history rewrite removes test tokens. The claim that the next-prefix lookahead is redundant was not taken: a greedy run would consume the start of a back to back token.",
+    "at": "2027-01-01T08:20:15.854Z",
+    "verdict": "concerns"
+  }
+]
