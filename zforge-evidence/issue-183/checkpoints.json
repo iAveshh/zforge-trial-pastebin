@@ -12,5 +12,19 @@
     "summary": "No missing items, no docs or tests become wrong. Concerns: the longer-run rule goes beyond the ticket; rollback should mention history. Spec now says the ticket is silent on longer runs (kept as open question with a default) and that only a history rewrite removes test tokens. The claim that the next-prefix lookahead is redundant was not taken: a greedy run would consume the start of a back to back token.",
     "at": "2027-01-01T08:20:15.854Z",
     "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false).",
+    "summary": "",
+    "at": "2027-01-01T08:25:15.499Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Plan covers criteria 1 to 7, tests first, token lengths correct, no existing test breaks. Non-blocking gap: lower-case prefix and preceding characters untested; added two tests for these.",
+    "at": "2027-01-01T08:25:35.570Z",
+    "verdict": "approve"
   }
 ]
