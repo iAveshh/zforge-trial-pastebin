@@ -1,0 +1,92 @@
+{
+  "round": 1,
+  "codeSig": "56cfc012e42807ec97f09bbd7cfd0fd1d6c9f307d5a9c90f0845f6d5f1208b09",
+  "at": "2027-01-01T15:22:57.344Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [
+    {
+      "id": "lock-libc",
+      "severity": "medium",
+      "file": "pnpm-lock.yaml",
+      "title": "Linux installs may download extra files because the lock file lost notes on other packages",
+      "body": "Installs on Linux may fetch builds for both C libraries (the basic system code programs run on), not just the matching one. The change removed those notes from packages it has nothing to do with. The spec says other packages stay unchanged. The description discloses this and asks you to accept it or have the lock file redone. Tests pass and no package version changed.",
+      "status": "open",
+      "suggestion": "Redo the lock file from the default branch with a pnpm version that keeps the `libc` fields, so only the semver entries are added. A person can instead dismiss this and accept the loss.",
+      "evidence": "diff.patch removes many `libc: [glibc]` and `libc: [musl]` lines, for example under '@​img/sharp-linux-x64@​0.35.5' and '@​rolldown/binding-linux-x64-gnu@​1.2.13'. Spec Non-goals: 'No change to other packages the project already uses.' pr.md: 'The lock file no longer says which C library some Linux packages need.'",
+      "line": 618,
+      "raisedRound": 1
+    }
+  ],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 2,
+    "failed": 0
+  },
+  "green": false,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "56cfc012e42807ec97f09bbd7cfd0fd1d6c9f307d5a9c90f0845f6d5f1208b09",
+      "at": "2027-01-01T15:22:57.344Z",
+      "open": [
+        "pnpm-lock.yaml\u0000Linux installs may download extra files because the lock file lost notes on other packages"
+      ],
+      "serious": [
+        "pnpm-lock.yaml\u0000Linux installs may download extra files because the lock file lost notes on other packages"
+      ],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires true for 1.2.3 against 1.3.0. shared/clientVersion.ts:10 returns lt(); the test asserts true and zforge's run passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires false for 1.3.0 against 1.3.0. The test asserts false and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires true for unreadable text. shared/clientVersion.ts:9 returns true; the test asserts it for \"\", \"abc\" and \"1.2\" and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "package.json:73 has \"semver\": \"7.3.7\" under dependencies; package.json:37 lists @​types/semver under devDependencies.",
+      "by": "code",
+      "why": "It is a dependency declaration in a configuration file."
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "The lock file records specifier 7.3.7 and @​types/semver ^7.7.1, matching package.json. The PR Tests workflow installs with --frozen-lockfile, and the run facts report CI green.",
+      "by": "code",
+      "why": "Only a frozen install runs it, and no command allowed in this review can run one."
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "shared/test/clientVersion.spec.ts covers criteria 1 to 3 (lines 5-20); all 8 tests in the file passed in zforge's run.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "Adds a pure comparison helper that nothing calls yet; no writes, locks or shared state."
+  },
+  "prSha": "e1ef8e4390d407ec7278f490883673460e4aca5307b842994e037c10219aaec2",
+  "inputsSha": "381c60f4f3c6c7f1552376dae7f7c10f97cc656ab69cc3810e532f08528fdf47"
+}
