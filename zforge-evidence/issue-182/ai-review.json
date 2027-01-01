@@ -1,0 +1,86 @@
+{
+  "round": 2,
+  "codeSig": "c3ede1a5ac7bf95fb8cadc02d892625898409f7895932bbce21ce8e064f0a544",
+  "at": "2027-01-01T09:02:56.959Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 0,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "dd0fd8fd0b2ca9c00038d52c2cbcb6952aa6d140eecd50358940d7256f567e14",
+      "at": "2027-01-01T08:36:29.166Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "c3ede1a5ac7bf95fb8cadc02d892625898409f7895932bbce21ce8e064f0a544",
+      "at": "2027-01-01T09:02:56.959Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires 0 for empty text. No match gives 0 (shared/countWords.ts:3). The test asserts 0; its file passed 5 of 5.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "Requires 0 for blank text. /\\S+/g finds nothing, so 0 is returned. The test asserts 0 and its file passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Requires 3 for \"one two\\nthree\". The code counts three non-space runs. The test asserts 3 and its file passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "Requires 2 for \"a \\t\\n b\". The code counts runs, not separators. The test asserts 2 and its file passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "Requires 2 for \" a b \\n\". Outer white space matches nothing. The test asserts 2 and its file passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "Requires tests in shared/test/ for criteria 1 to 5. The new file has one asserting test for each, and test-output.txt shows all 5 passed.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "adds a pure text-counting helper that nothing calls; no shared state and no writes"
+  },
+  "prSha": "e3270dafb6dfe948857c57d6a7b02df2240d3805db5c27c648305db7fa2a6ffa",
+  "inputsSha": "7f5f29d15ee5a689ab21a4a833231dc109a69c4975b640245349e539497aa24f"
+}

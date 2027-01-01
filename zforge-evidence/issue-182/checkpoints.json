@@ -1,0 +1,72 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run (advisor.enabled is false)",
+    "summary": "",
+    "at": "2027-01-01T08:18:33.532Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: spec covers the ticket, criteria are testable and agree with the design; no material risk missed. Added example inputs to the two criteria on repeated and outer white space.",
+    "at": "2027-01-01T08:18:47.965Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2027-01-01T08:24:52.676Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Plan covers all six acceptance criteria, tests first. Expected values checked, no existing test breaks, new files fit the Shared test project and tsconfig. No changes to the plan.",
+    "at": "2027-01-01T08:25:08.932Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run",
+    "summary": "",
+    "at": "2027-01-01T08:33:20.912Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches spec and plan, five tests cover each criterion, recorded tests and checks pass, review and security notes agree with the code and leave nothing open.",
+    "at": "2027-01-01T08:33:37.350Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run",
+    "summary": "",
+    "at": "2027-01-01T08:59:13.116Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: the change matches the spec, five tests cover the criteria and pass, review and security notes agree with the code, and nothing is open.",
+    "at": "2027-01-01T08:59:27.433Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run",
+    "summary": "",
+    "at": "2027-01-01T08:59:37.485Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence is complete; a new unused helper with no data, configuration or dependency change, and reverting it is a full rollback.",
+    "at": "2027-01-01T09:00:00.262Z",
+    "verdict": "approve"
+  }
+]
