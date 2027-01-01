@@ -6,7 +6,7 @@
   "failed": null,
   "fixRounds": 2,
   "keys": [],
-  "readTo": 0,
+  "readTo": 8284079928,
   "packages": {
     "state": "checked",
     "of": "f3b6a8f8c3b1f5b9f36ad99dded019bebdd14cbdd11994028cd340bd5017819e",
@@ -28,7 +28,13 @@
         "fixed": [
           "7.5.2"
         ],
-        "state": "open"
+        "state": "allowed",
+        "allowed": {
+          "by": "iAveshh",
+          "at": "2027-01-01T15:14:27Z",
+          "reason": "The helper only compares two versions and never reads a version range.",
+          "comment": 8284079928
+        }
       }
     ]
   }
