@@ -1,12 +1,12 @@
 {
-  "cliSha256": "a4a796b186d755510727f04fea0e0b2be1e7027f2890835eb716be758e9ac35e",
+  "cliSha256": "5dba4bd0349a0414ae625306b749965b0f26baf3c9e85e8bf2ca0c7fca3f782c",
   "files": {
     ".claude/agents/reviewer.md": "8f3f92980a04f847a4d4b922edc00470bbcf9b031b7f95814209b36d596990b1",
-    ".claude/skills/zforge-build/SKILL.md": "0cfe48600a96ead42a665856b1e90fdd2f08cd929d2860076db094f6297ece91",
+    ".claude/skills/zforge-build/SKILL.md": "5c629601db180633b59cd1768a0d6600d9ac3df553bad73fb4dd12d48df620ec",
     ".claude/skills/zforge-checkpoint/SKILL.md": "02ee49c670a8e05071ea518b3eb6502d8991e8408eaff4c760078e59c7bf6d2e",
     ".claude/skills/zforge-deploy/SKILL.md": "248fcdf572b40939a87ecd895e39164bab39bf441e64172038a5a77834c72c35",
-    ".claude/skills/zforge-intake/SKILL.md": "1768df78211d210daea1038726e830fad41d857f2efc51a7916cbe9a14b8eab9",
-    ".claude/skills/zforge-plan/SKILL.md": "db8a91b6080cb0a0e8c5f589f4950df056daf13cc9b962f46f10d952676cc823",
+    ".claude/skills/zforge-intake/SKILL.md": "2c361a4ac822f647c0ef56b304fc187dd684f33b91abb767942efd4a54da4325",
+    ".claude/skills/zforge-plan/SKILL.md": "11bd66f5601f414a2738fa58dc7271ecea1494e4d2bd22aaccacb7e6daf5eb9c",
     ".claude/skills/zforge-review/SKILL.md": "00a038c1a71fad9f52b0182c0074670c81ed779858f2c0c59278ef50b8b832f9",
     ".claude/skills/zforge-second-look/SKILL.md": "2a0b1702142d73ea4c4c75d866e40347afa87ff4fcc3a347c712859ddcdc24e9",
     ".claude/skills/zforge-verify/SKILL.md": "a9a8279fdd7ef1a558e2c75194b3ed6c56741dac268843acd7e6a280d383c852",
