@@ -4,7 +4,8 @@
   "base": "57c47968ee13b98268c972be065996cc688c6cdb",
   "commits": 6,
   "failed": null,
-  "fixRounds": 0,
+  "fixRounds": 1,
+  "keys": [],
   "readTo": 0,
   "packages": {
     "state": "checked",
@@ -30,6 +31,5 @@
         "state": "open"
       }
     ]
-  },
-  "keys": []
+  }
 }
