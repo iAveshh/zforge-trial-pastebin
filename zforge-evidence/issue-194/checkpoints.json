@@ -1,0 +1,16 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "advisor tool not available in this run (advisor.enabled is false)",
+    "summary": "",
+    "at": "2027-01-01T22:26:23.706Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "Reviewer: rounding step was ambiguous; clarified to divide by unit, round to one decimal, pick the first unit at least 1, ties round up. Added assumptions for sub-1 B/s values and tie rounding. Criteria and design otherwise agreed.",
+    "at": "2027-01-01T22:26:49.344Z",
+    "verdict": "concerns"
+  }
+]
