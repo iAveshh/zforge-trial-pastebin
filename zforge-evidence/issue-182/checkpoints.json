@@ -12,5 +12,19 @@
     "summary": "APPROVE: spec covers the ticket, criteria are testable and agree with the design; no material risk missed. Added example inputs to the two criteria on repeated and outer white space.",
     "at": "2027-01-01T08:18:47.965Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this run",
+    "summary": "",
+    "at": "2027-01-01T08:24:52.676Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Plan covers all six acceptance criteria, tests first. Expected values checked, no existing test breaks, new files fit the Shared test project and tsconfig. No changes to the plan.",
+    "at": "2027-01-01T08:25:08.932Z",
+    "verdict": "approve"
   }
 ]
