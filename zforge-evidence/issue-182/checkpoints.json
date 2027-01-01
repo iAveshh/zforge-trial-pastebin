@@ -26,5 +26,33 @@
     "summary": "Plan covers all six acceptance criteria, tests first. Expected values checked, no existing test breaks, new files fit the Shared test project and tsconfig. No changes to the plan.",
     "at": "2027-01-01T08:25:08.932Z",
     "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run",
+    "summary": "",
+    "at": "2027-01-01T08:33:20.912Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: change matches spec and plan, five tests cover each criterion, recorded tests and checks pass, review and security notes agree with the code and leave nothing open.",
+    "at": "2027-01-01T08:33:37.350Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this run",
+    "summary": "",
+    "at": "2027-01-01T08:33:44.384Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "APPROVE: evidence complete for this stage; a new unused pure helper with no data, configuration or dependency change, and a plain revert rolls it back.",
+    "at": "2027-01-01T08:34:00.727Z",
+    "verdict": "approve"
   }
 ]
