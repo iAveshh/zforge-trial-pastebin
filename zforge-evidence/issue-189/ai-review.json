@@ -1,21 +1,47 @@
 {
-  "round": 1,
-  "codeSig": "80f6c4d02fbef93b3bd35d085b6c24bf34f242c6ae0ee382aa60d1770b40f82f",
-  "at": "2027-01-01T14:40:41.134Z",
+  "round": 2,
+  "codeSig": "ed8a1ee9b04c149e0252544d702dd53ce4595786722295c13054cbe31c95a36b",
+  "at": "2027-01-01T16:53:00.814Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [],
+  "findings": [
+    {
+      "id": "d1",
+      "severity": "decision",
+      "file": "package.json",
+      "title": "Should the project keep the extra `semver` package that nobody asked for?",
+      "body": "The change adds a second package that the request does not mention, and nothing uses it. It would ship as part of the project's declared needs. Its first added version had a known security flaw. It was then raised to a repaired version, and a test now guards that version. The pull request description asks you to decide.\n\n- **a)** Remove it and its test. The change then does only what was asked.\n- **b)** Keep it, for a reason you give. The project carries an unused package and its two companions.",
+      "status": "open",
+      "evidence": "package.json:72 `\"semver\": \"7.5.2\"`; no import of `semver` in worker/, shared/, frontend/ or scripts/; spec.md Design adds only `ms` and `@​types/ms`.",
+      "line": 72,
+      "raisedRound": 2
+    },
+    {
+      "id": "f-2",
+      "severity": "medium",
+      "file": "package.json",
+      "title": "The project gains an unused extra package that the request did not ask for",
+      "body": "Users notice nothing, but the project now depends on a package it does not use. That adds supply risk and upkeep. The work goes beyond the request, which asks for one package and its types. A person decides first whether it stays.",
+      "status": "open",
+      "dependsOn": "d1",
+      "suggestion": "If the answer is to remove it: delete the `semver` line from package.json, delete worker/test/dependencies.spec.ts, update the lock file, and update pr.md.",
+      "evidence": "package.json:72 `\"semver\": \"7.5.2\",`; pnpm-lock.yaml adds semver 7.5.2, lru-cache 6.0.0 and yallist 4.0.0; worker/test/dependencies.spec.ts exists only to check this entry.",
+      "line": 72,
+      "raisedRound": 2
+    }
+  ],
   "bodyOnly": [
     {
       "id": "f-1",
       "severity": "medium",
       "file": "pnpm-lock.yaml",
       "title": "Linux installs may download extra files, because unrelated platform markers were removed",
-      "body": "A Linux install may now fetch builds meant for a different kind of Linux. That can make installs slower and larger. The ticket only asks for one new package. The change also drops the markers that tell the two kinds apart, for many unrelated packages. The pull request description admits this, but nobody checked the effect.",
-      "suggestion": "Restore the removed `libc:` lines, so the lock file differs from the default branch only by the `ms` and `@types/ms` entries. Write it with a pnpm version that keeps these lines. A person may need to run that install.",
-      "status": "open",
-      "evidence": "diff of pnpm-lock.yaml removes `libc: [glibc]` and `libc: [musl]` lines from the @​img/sharp, @​rolldown, @​tailwindcss/oxide and lightningcss Linux entries, e.g. hunk @​@​ -609,105 +615,89 @​@​. None of these relates to `ms`. pr.md: \"The lock file also lost some platform hints for other packages.\"",
-      "raisedRound": 1
+      "body": "This is f​ixed. The package list file now only gains entries, and the platform markers are back.",
+      "status": "fixed",
+      "evidence": "zforge-work/review/diff.patch shows only added lines for pnpm-lock.yaml; no `libc:` line is removed.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
   "e2e": {
@@ -40,31 +66,44 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "ed8a1ee9b04c149e0252544d702dd53ce4595786722295c13054cbe31c95a36b",
+      "at": "2027-01-01T16:53:00.814Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "decision": 1
+      }
     }
   ],
   "criteria": [
     {
       "criterion": 1,
       "verdict": "met",
-      "evidence": "Requires \"1 minute\" for 60. shared/durationText.ts:12 passes 60000 to ms in long form; the test asserts the text and the Shared run passed (6 tests).",
+      "evidence": "Requires \"1 minute\" for 60. shared/durationText.ts:8 passes 60000 to ms in long form; the test asserts the text and zforge's run passed.",
       "by": "test"
     },
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires \"2 hours\" for 7200. The test asserts exactly that and zforge's test run passed.",
+      "evidence": "Requires \"2 hours\" for 7200. The test asserts exactly that and zforge's run passed.",
       "by": "test"
     },
     {
       "criterion": 3,
       "verdict": "met",
-      "evidence": "Requires an empty string. shared/durationText.ts:11 returns \"\" when seconds &lt; 0; the test asserts it for -1.",
+      "evidence": "Requires an empty string. shared/durationText.ts returns \"\" when seconds &lt; 0; the test asserts it for -1.",
       "by": "test"
     },
     {
       "criterion": 4,
       "verdict": "met",
-      "evidence": "Requires empty for NaN, Infinity and -Infinity. Line 11 rejects non-finite values; the test asserts all three.",
+      "evidence": "Requires empty for NaN, Infinity and -Infinity. The code rejects non-finite values; the test asserts all three.",
       "by": "test"
     },
     {
@@ -72,30 +111,26 @@
       "verdict": "met",
       "evidence": "package.json:71 has \"ms\": \"^2.1.3\" under dependencies; line 36 has \"@​types/ms\": \"^2.1.0\" under devDependencies.",
       "by": "code",
-      "why": "a package declaration is configuration; no test reads it"
+      "why": "a package declaration is configuration; no test reads the ms entries"
     },
     {
       "criterion": 6,
       "verdict": "met",
-      "evidence": "The root importer lists ms ^2.1.3 (2.1.3) and @​types/ms ^2.1.0 (2.1.0), matching package.json, with package and snapshot entries for both.",
+      "evidence": "The root importer lists ms ^2.1.3, @​types/ms ^2.1.0 and semver 7.5.2, matching package.json, each with package and snapshot entries.",
       "by": "code",
       "why": "no test checks the lock file, and the review does not run installs"
     },
     {
       "criterion": 7,
       "verdict": "met",
-      "evidence": "Requires tests for criteria 1 to 4 and Number.MAX_VALUE. The file has them all (lines 4-43) and its 6 tests passed in test-output.txt.",
+      "evidence": "Requires tests for criteria 1 to 4 and Number.MAX_VALUE. The file has them all and its 6 tests passed in test-output.txt.",
       "by": "test"
     }
   ],
-  "prSha": "98cf448a18fe0b30d231314b939ebc8795380dd777e6b8ea1158507bb02cfc24",
   "load": {
     "needed": false,
-    "why": "adds a pure helper that nothing calls yet; no shared state or writes"
+    "why": "adds a pure helper that nothing calls yet and package entries; no shared state or writes"
   },
-  "inputsSha": "b0ab1a569bd474762aa93efe54653315ed6f9307d4619f8a9175cc9b36fb5edc",
-  "fixNoop": {
-    "codeSig": "80f6c4d02fbef93b3bd35d085b6c24bf34f242c6ae0ee382aa60d1770b40f82f",
-    "at": "2027-01-01T14:42:26.176Z"
-  }
+  "prSha": "530e4fb9b6e6f0a1f68dd7ba102b798deb1a827fb70e9aaea37ad01ebd21a67a",
+  "inputsSha": "b0ab1a569bd474762aa93efe54653315ed6f9307d4619f8a9175cc9b36fb5edc"
 }
