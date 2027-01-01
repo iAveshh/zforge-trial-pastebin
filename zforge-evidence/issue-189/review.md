@@ -1,6 +1,6 @@
 # Review of issue-189
 
-The helper works as the spec says. All tests, the lint check and the type check pass. One minor point about the lock file stays open.
+The helper works as the spec says. One point needs a person: the change now also adds the `semver` package, which the spec does not ask for.
 
 ## What was checked
 
@@ -13,12 +13,13 @@ The helper works as the spec says. All tests, the lint check and the type check 
 
 1 to 4. Met. Tests in `shared/test/durationText.spec.ts` cover each one.
 5. Met. `ms ^2.1.3` is a dependency and `@types/ms ^2.1.0` is a development dependency.
-6. Met. The lock file lists both, and pnpm accepts it as up to date.
+6. Met. The lock file fits `package.json`.
 7. Met. The tests include the very large number.
 
 ## Findings
 
-1. Resolved: the lock file was not updated after the build, so the tests could not load `ms`. A later commit on this branch updated it.
-2. Open, minor: that same commit also removed the `libc` lines of other packages in `pnpm-lock.yaml`. This is unrelated to the change. pnpm 10 probably wrote the file, and the lines probably came from a newer pnpm. The likely effect is that a Linux install also downloads optional binaries it does not need. Not verified. It was not fixed, because the lock file is not edited by hand.
+1. Open: `package.json` also adds `semver` as a runtime dependency. The spec and the ticket do not ask for it, and no code imports it. A commit on this branch added version 7.3.7. zforge's package scan held it as vulnerable (GHSA-c2qf-rxjj-qqgw). It was then raised to 7.5.2, with a test in `worker/test/dependencies.spec.ts`. It was not removed here, because that commit was made on purpose outside this build. A person decides: keep it, or remove the entry and its test.
+2. Resolved: the lock file was not updated after the build, so the tests could not load `ms`. A later commit updated it.
+3. Resolved: an earlier lock file update had dropped the platform lines of other packages. The present diff only adds lines.
 
 No other findings. `shared/parsers.ts` is unchanged and nothing calls the helper. A very large but usable number gives a very long day count, which the spec allows.

@@ -59,10 +59,31 @@
     "verdict": "concerns"
   },
   {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness",
+    "summary": "",
+    "at": "2027-01-01T16:49:07.430Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "CONCERNS: the helper, tests and ms entries match the spec; tests, check and install pass. The runtime dependency semver 7.5.2 and its test are outside the spec and unused. A person decides whether they stay before merge; review.md and pr.md say so.",
+    "at": "2027-01-01T16:49:24.252Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness",
+    "summary": "",
+    "at": "2027-01-01T16:49:27.123Z"
+  },
+  {
     "id": "pre-deploy",
     "source": "reviewer-subagent",
-    "summary": "CONCERNS: evidence is complete apart from deploy.json; nothing irreversible, a revert plus install undoes it. A person should confirm before merge the effect of the removed libc lines of unrelated packages in the lock file. The test result on disk is from before the lock file fix; tests passed in this run.",
-    "at": "2027-01-01T14:37:16.846Z",
+    "summary": "CONCERNS: evidence is complete, no stored data changes, and a revert plus install undoes the change. The unused semver 7.5.2 dependency is outside the spec; a person should decide keep or remove before merge.",
+    "at": "2027-01-01T16:49:41.757Z",
     "verdict": "concerns"
   }
 ]
