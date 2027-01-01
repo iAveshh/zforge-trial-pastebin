@@ -9,12 +9,12 @@
       "id": "lock-libc",
       "severity": "medium",
       "file": "pnpm-lock.yaml",
+      "line": 618,
       "title": "Linux installs may download extra files because the lock file lost notes on other packages",
       "body": "Installs on Linux may fetch builds for both C libraries (the basic system code programs run on), not just the matching one. The change removed those notes from packages it has nothing to do with. The spec says other packages stay unchanged. The description discloses this and asks you to accept it or have the lock file redone. Tests pass and no package version changed.",
-      "status": "open",
       "suggestion": "Redo the lock file from the default branch with a pnpm version that keeps the `libc` fields, so only the semver entries are added. A person can instead dismiss this and accept the loss.",
+      "status": "open",
       "evidence": "diff.patch removes many `libc: [glibc]` and `libc: [musl]` lines, for example under '@​img/sharp-linux-x64@​0.35.5' and '@​rolldown/binding-linux-x64-gnu@​1.2.13'. Spec Non-goals: 'No change to other packages the project already uses.' pr.md: 'The lock file no longer says which C library some Linux packages need.'",
-      "line": 618,
       "raisedRound": 1
     }
   ],
@@ -83,10 +83,14 @@
       "by": "test"
     }
   ],
+  "prSha": "e1ef8e4390d407ec7278f490883673460e4aca5307b842994e037c10219aaec2",
   "load": {
     "needed": false,
     "why": "Adds a pure comparison helper that nothing calls yet; no writes, locks or shared state."
   },
-  "prSha": "e1ef8e4390d407ec7278f490883673460e4aca5307b842994e037c10219aaec2",
-  "inputsSha": "381c60f4f3c6c7f1552376dae7f7c10f97cc656ab69cc3810e532f08528fdf47"
+  "inputsSha": "381c60f4f3c6c7f1552376dae7f7c10f97cc656ab69cc3810e532f08528fdf47",
+  "fixNoop": {
+    "codeSig": "56cfc012e42807ec97f09bbd7cfd0fd1d6c9f307d5a9c90f0845f6d5f1208b09",
+    "at": "2027-01-01T15:25:08.599Z"
+  }
 }
