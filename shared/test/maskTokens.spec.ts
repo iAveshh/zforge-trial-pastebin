@@ -33,6 +33,24 @@ describe("maskTokens", () => {
     expect(maskTokens(`${FIRST}${SECOND}`)).toStrictEqual("ghp_***ghp_***")
   })
 
+  test("masks a token that ends in ghp before an underscore", () => {
+    for (const length of [36, 37, 38]) {
+      const token = madeUpToken(length - 3) + "ghp"
+      expect(maskTokens(`${token}_old`)).toStrictEqual("ghp_***_old")
+    }
+  })
+
+  test("keeps a short text that follows a token", () => {
+    expect(maskTokens(`${FIRST}ghp_abc`)).toStrictEqual("ghp_***ghp_abc")
+  })
+
+  test("masks a token written directly after a text that is too short", () => {
+    for (const length of [33, 34, 35]) {
+      const short = madeUpToken(length)
+      expect(maskTokens(`${short}${SECOND}`)).toStrictEqual(`${short}ghp_***`)
+    }
+  })
+
   test("leaves a text that is too short to be a token", () => {
     expect(maskTokens(SHORT)).toStrictEqual(SHORT)
     expect(maskTokens(`${SHORT} end`)).toStrictEqual(`${SHORT} end`)
