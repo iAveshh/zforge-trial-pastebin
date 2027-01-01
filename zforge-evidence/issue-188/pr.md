@@ -2,25 +2,36 @@
 
 ## Why
 
-Clients of the pastebin send a version text. The code has no shared way to tell whether one is older than another.
+Clients of the pastebin send a version text. The code had no shared way to tell whether one is older than another.
 
 ## What changed
 
-Planned, not built yet:
+Developers get a shared check for outdated client versions. Users of the pastebin see no change.
 
-- A shared helper says whether a client version is older than a minimum version.
+- A helper says whether a client version is older than a minimum version.
 - A version text that cannot be read counts as older.
-- The `semver` package is added at exactly 7.3.7, with its types.
+- An unreadable minimum raises an error when the client version can be read.
+- The `semver` package is added at exactly 7.3.7, as the ticket asks, with its types.
+- The lock file also lost some platform notes on other packages, which the ticket does not ask for.
 
 ## How verified
 
-Not built yet. The plan is to add unit tests for the older, equal and unreadable cases. Then run the project tests, the lint and type checks, and an install.
+The project tests, the lint and type checks and an install passed.
+
+- AC1: Test "is true for a version below the minimum" - passed
+- AC2: Test "is false for the minimum itself" - passed
+- AC3: Test "counts a text that is no version as older" - passed
+- AC4: Read `package.json` - passed
+- AC5: Install reported the lock file as up to date - passed
+- AC6: Tests in `shared/test/clientVersion.spec.ts` - passed
 
 ## Risk and rollback
 
-`semver` 7.3.7 has a known denial-of-service problem in reading version ranges (CVE-2022-25883). The planned helper does not read ranges. The security scan may still hold the change.
-
-A plain revert of the commit removes the helper and the packages. No stored data changes.
+- `semver` 7.3.7 has a known problem: a crafted version range can make it very slow. The helper never reads a range. iAveshh allowed it in the security scan.
+- A later change that reads version ranges must raise the version first.
+- The lock file no longer says which C library some Linux packages need. Linux installs may download more than before. Package versions are unchanged. Please accept this or ask for the lock file to be redone.
+- **Not checked:** an install with the frozen-lock option, and installs on other systems. The project's own pull request checks cover the frozen install on their system.
+- **To undo:** revert the change. No stored data is affected.
 
 ## Out of scope
 
