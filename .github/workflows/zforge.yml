@@ -139,8 +139,8 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 56494aeb59fd9e4a930f759a8c0ed237e3e0e40229396b2b122f00caa8e789fc
-          ZFORGE_PRELUDE: 343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442
+          ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
+          ZFORGE_PRELUDE: fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -943,7 +943,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1016,7 +1016,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1089,7 +1089,7 @@ jobs:
           set -euo pipefail
           ZFORGE_VOICE="${ZFORGE_GITHUB_VOICE_TOKEN:-}"
           unset ZFORGE_GITHUB_VOICE_TOKEN
-          PROJECT_COMMANDS='"npm run test:factory", "npm run check:factory", "npx --yes pnpm@10 install --frozen-lockfile"'
+          PROJECT_COMMANDS='"npm run test:factory", "npm run check:factory", "npx --yes pnpm@10 install"'
           [ "${ZFORGE_LOCAL:-0}" = 1 ] || [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || { echo "::error::secret CLAUDE_CODE_OAUTH_TOKEN is empty: set it under Settings > Secrets and variables > Actions"; exit 1; }
           FORMAT_NOTE=' Formatting: zforge formats the change'\''s files after the build and verify runs; do not plan a formatting step, and do not list formatting as unverified. Local services: the tests run with these variables set: ZFORGE_DB_HOST, ZFORGE_DB_PORT, ZFORGE_DB_URL, ZFORGE_EVENTS_FIRESTORE_HOST, ZFORGE_EVENTS_PROJECT, ZFORGE_EVENTS_PUBSUB_HOST. Read them from the environment; do not start services yourself and do not hard-code their values.'
           FX_AI=1
@@ -1138,7 +1138,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1621,7 +1621,7 @@ jobs:
             if [ "$stage" = ai-review ]; then
               setsid timeout -k 30 "$HARNESS_TIMEOUT" env -u GH_TOKEN -u GITHUB_TOKEN GIT_CONFIG_GLOBAL=/dev/null "${REVIEW_ENV[@]}" "${REVIEW_CMD[@]}" > "$result" &
             else
-              "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git rm *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(npm run test:factory *),Bash(npm run check:factory *),Bash(npx --yes pnpm@10 install --frozen-lockfile *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git rm -*),Bash(git rm * -*),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} ${AGENT_EFFORT:+--effort "$AGENT_EFFORT"} > "$result" &
+              "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git rm *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(npm run test:factory *),Bash(npm run check:factory *),Bash(npx --yes pnpm@10 install *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git rm -*),Bash(git rm * -*),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} ${AGENT_EFFORT:+--effort "$AGENT_EFFORT"} > "$result" &
             fi
             pid=$!
             wait "$pid"
@@ -3251,8 +3251,8 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 56494aeb59fd9e4a930f759a8c0ed237e3e0e40229396b2b122f00caa8e789fc
-          ZFORGE_PRELUDE: 343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442
+          ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
+          ZFORGE_PRELUDE: fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -3894,7 +3894,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3990,7 +3990,7 @@ jobs:
           ZFORGE_ENV_NAMES: ZFORGE_DB_HOST ZFORGE_DB_PORT ZFORGE_DB_URL ZFORGE_EVENTS_FIRESTORE_HOST ZFORGE_EVENTS_PROJECT ZFORGE_EVENTS_PUBSUB_HOST
         run: |
           set -euo pipefail
-          PROJECT_COMMANDS='"npm run test:factory", "npm run check:factory", "npx --yes pnpm@10 install --frozen-lockfile"'
+          PROJECT_COMMANDS='"npm run test:factory", "npm run check:factory", "npx --yes pnpm@10 install"'
           [ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ] || { echo "::error::secret CLAUDE_CODE_OAUTH_TOKEN is empty: set it under Settings > Secrets and variables > Actions"; exit 1; }
           FORMAT_NOTE=' Local services: the tests run with these variables set: ZFORGE_DB_HOST, ZFORGE_DB_PORT, ZFORGE_DB_URL, ZFORGE_EVENTS_FIRESTORE_HOST, ZFORGE_EVENTS_PROJECT, ZFORGE_EVENTS_PUBSUB_HOST. Read them from the environment; do not start services yourself and do not hard-code their values.'
           FX_AI=1
@@ -4039,7 +4039,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4155,7 +4155,7 @@ jobs:
             [ "$stage" = ai-review ] || AGENT_UNSEEN=1
             began=$SECONDS
             set +e
-            "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git rm *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(npm run test:factory *),Bash(npm run check:factory *),Bash(npx --yes pnpm@10 install --frozen-lockfile *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git rm -*),Bash(git rm * -*),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} ${AGENT_EFFORT:+--effort "$AGENT_EFFORT"} > "$result" &
+            "${AGENT_CMD[@]}" setsid -w timeout -k 30 "$HARNESS_TIMEOUT" env PATH="${ZFORGE_STACK_PATH:-$PATH}" "${AGENT[@]}" -p "$ZFORGE_PROMPT" --output-format stream-json --verbose --permission-mode dontAsk --allowedTools 'Read,Edit,Write,Glob,Grep,Bash(git status *),Bash(git diff *),Bash(git log *),Bash(git show *),Bash(git add *),Bash(git rm *),Bash(git commit *),Bash(git checkout *),Bash(git switch *),Bash(git branch *),Bash(git push origin HEAD),Bash(gh pr view *),Bash(gh pr checks *),Bash(node .zforge/zforge.mjs evidence write *),Bash(node .zforge/zforge.mjs evidence verify *),Bash(node .zforge/zforge.mjs checkpoint record *),Bash(node .zforge/zforge.mjs checkpoint check *),Bash(npm run test:factory *),Bash(npm run check:factory *),Bash(npx --yes pnpm@10 install *)' --disallowedTools 'Edit(.git/**),Edit(./.claude/**),Edit(./.zforge/**),Edit(./zforge-packs/**),Edit(./.github/workflows/**),Edit(./zforge.yaml),Edit(./CODEOWNERS),Edit(./.github/CODEOWNERS),Edit(./.npmrc),Edit(./.gitattributes),Edit(./.gitmodules),Edit(~/.gitconfig),Edit(~/.config/git/**),Edit(~/.npmrc),Edit(~/.config/gh/**),Edit(~/.config/npm/**),Edit(~/.bashrc),Edit(~/.profile),Edit(~/.bash_profile),Edit(~/.zshrc),Read(~/.ssh/**),Read(~/.config/gh/**),Read(//proc/**),Bash(git show *--output*),Bash(git diff *--output*),Bash(git log *--output*),Bash(gh pr comment *--edit-last*),Bash(gh pr comment *--delete-last*),Bash(git branch -D *),Bash(git branch -d *),Bash(git branch -m *),Bash(git branch --delete *),Bash(git commit --amend *),Bash(git checkout -- *),Bash(git push --delete *),Bash(git switch -c *),Bash(git checkout -b *),Bash(git switch --create *),Bash(git rm -*),Bash(git rm * -*),Bash(git push --force *),Bash(git reset *),Bash(git config *),Bash(gh pr merge *),Bash(gh api *),Bash(gh secret *),Bash(git worktree *),ScheduleWakeup,CronCreate,CronDelete,CronList,Monitor' --max-turns 120 --max-budget-usd 10 ${AGENT_MODEL:+--model "$AGENT_MODEL"} ${AGENT_EFFORT:+--effort "$AGENT_EFFORT"} > "$result" &
             pid=$!
             wait "$pid"
             rc=$?
@@ -4404,7 +4404,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4481,7 +4481,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4587,7 +4587,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "343c2101f1e8544bbaf72d4c8f02f37d0f96840062ec1e05cc4e86278e208442" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4717,7 +4717,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 56494aeb59fd9e4a930f759a8c0ed237e3e0e40229396b2b122f00caa8e789fc
+          ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -4986,7 +4986,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 56494aeb59fd9e4a930f759a8c0ed237e3e0e40229396b2b122f00caa8e789fc
+          ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -5256,7 +5256,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 56494aeb59fd9e4a930f759a8c0ed237e3e0e40229396b2b122f00caa8e789fc
+          ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -5485,7 +5485,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 56494aeb59fd9e4a930f759a8c0ed237e3e0e40229396b2b122f00caa8e789fc
+          ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -5714,7 +5714,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 56494aeb59fd9e4a930f759a8c0ed237e3e0e40229396b2b122f00caa8e789fc
+          ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -5946,7 +5946,7 @@ jobs:
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
-          ZFORGE_COMMANDS: 56494aeb59fd9e4a930f759a8c0ed237e3e0e40229396b2b122f00caa8e789fc
+          ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
         run: |
           set -euo pipefail
           TP=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
