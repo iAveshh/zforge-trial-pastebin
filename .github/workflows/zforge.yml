@@ -140,7 +140,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
-          ZFORGE_PRELUDE: fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb
+          ZFORGE_PRELUDE: 8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -943,7 +943,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1016,7 +1016,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1138,7 +1138,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -3252,7 +3252,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
-          ZFORGE_PRELUDE: fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb
+          ZFORGE_PRELUDE: 8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -3894,7 +3894,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4039,7 +4039,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4404,7 +4404,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4481,7 +4481,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4587,7 +4587,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "fc0ed3a83dd82ffb214f52642a1526ea77947d8ccdf1dba2d0be16b3e4d424fb" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
