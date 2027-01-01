@@ -1,0 +1,7 @@
+{
+  "command": "npm run test:factory && npm run check:factory",
+  "exitCode": 0,
+  "durationMs": 27260,
+  "at": "2027-01-01T08:32:20.403Z",
+  "codeSig": "dd0fd8fd0b2ca9c00038d52c2cbcb6952aa6d140eecd50358940d7256f567e14"
+}
