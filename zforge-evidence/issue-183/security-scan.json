@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "scannedTip": "086b23428e4dff8d770944a30494727dbe78e0fd",
+  "scannedTip": "714f7f575540c697858ac9dbc129e3762c51fb84",
   "base": "360fdee0f1453522674045e0f025c0498b412880",
-  "commits": 11,
+  "commits": 15,
   "failed": null,
   "fixRounds": 1,
+  "readTo": 0,
   "keys": [
     {
       "id": "leak-ac2d5f",
@@ -14,9 +15,8 @@
       "commit": "bfd009c98f9075f462b5415443769191ec7652cd",
       "file": "shared/test/fixtures/sample-key.pem",
       "line": 1,
-      "inTip": true,
+      "inTip": false,
       "state": "open"
     }
-  ],
-  "readTo": 0
+  ]
 }
