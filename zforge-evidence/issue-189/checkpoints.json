@@ -12,5 +12,19 @@
     "summary": "APPROVE: claims checked against the code and the installed ms 2.1.3; no stale docs or tests; rollback is a revert plus install; no contradictions. Non-blocking note applied: added a required test for the huge finite number case.",
     "at": "2027-01-01T14:10:45.427Z",
     "verdict": "approve"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "no advisor tool is available in this harness",
+    "summary": "",
+    "at": "2027-01-01T14:15:34.557Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Plan covers criteria 1 to 7, tests fail without the change, no existing test breaks. Concern: pnpm may refuse to update the lock file on a build server. Reviewer suggested a temporary package manager setting; not adopted, as those files are protected. Changed: the fallback now forbids it and names the step for a person.",
+    "at": "2027-01-01T14:16:12.068Z",
+    "verdict": "concerns"
   }
 ]

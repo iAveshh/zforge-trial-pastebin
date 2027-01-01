@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "scannedTip": "a1db114676547519e4368cbfda00cc938d9d2356",
+  "base": "57c47968ee13b98268c972be065996cc688c6cdb",
+  "commits": 1,
+  "failed": null,
+  "fixRounds": 0,
+  "readTo": 0,
+  "keys": [],
+  "packages": {
+    "state": "unchanged",
+    "of": "da71a5bf4ce939e391b5f5c0f9546a37651b07f78fb246632bef77483ab7db73",
+    "failed": null,
+    "files": 0,
+    "existing": 0,
+    "found": []
+  }
+}
