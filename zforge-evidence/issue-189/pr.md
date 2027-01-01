@@ -15,21 +15,21 @@ Developers get a shared helper that writes a number of seconds as words. Users n
 
 ## How verified
 
-The unit tests, the lint check and the type check passed. The lock file was updated by pnpm 10.
+The unit tests, the lint check and the type check passed. An install with pnpm 10 found the lock file up to date.
 
 - AC1: Test "60 seconds is one minute" - passed
 - AC2: Test "7200 seconds is two hours" - passed
 - AC3: Test "a negative number gives an empty text" - passed
 - AC4: Test "a number that is not finite gives an empty text" - passed
 - AC5: Read `package.json` in the diff - passed
-- AC6: Install with pnpm 10 updated the lock file from `package.json` - passed
+- AC6: Install with pnpm 10 accepted the lock file - passed
 - AC7: Tests in `durationText.spec.ts`, including the very large number - passed
 
 ## Risk and rollback
 
 - Risk is low, because nothing uses the helper yet.
 - An extra `semver` package was added at first. It was removed again, as decided on this pull request.
-- **Not checked:** the helper in the worker or the website.
+- **Not checked:** the helper in the worker or the website, which do not use it yet. The unit tests cover it alone.
 - **To undo:** revert the change and run the install again. No data needs restoring.
 
 ## Out of scope
