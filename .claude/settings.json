@@ -20,6 +20,16 @@
             "command": "node .zforge/zforge.mjs hook pre-deploy"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.zforge/zforge.mjs\" hook pre-commit",
+            "timeout": 60
+          }
+        ]
       }
     ]
   }
