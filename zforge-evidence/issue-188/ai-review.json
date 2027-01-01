@@ -1,29 +1,29 @@
 {
-  "round": 1,
-  "codeSig": "56cfc012e42807ec97f09bbd7cfd0fd1d6c9f307d5a9c90f0845f6d5f1208b09",
-  "at": "2027-01-01T15:22:57.344Z",
+  "round": 2,
+  "codeSig": "87cdf5cd3b981a72c27e73ddc881bf4d981b7242db399d818ab5f04003f4e2bd",
+  "at": "2027-01-01T16:48:59.865Z",
   "depth": "balanced",
   "restarts": 0,
-  "findings": [
+  "findings": [],
+  "bodyOnly": [
     {
       "id": "lock-libc",
       "severity": "medium",
       "file": "pnpm-lock.yaml",
-      "line": 618,
       "title": "Linux installs may download extra files because the lock file lost notes on other packages",
-      "body": "Installs on Linux may fetch builds for both C libraries (the basic system code programs run on), not just the matching one. The change removed those notes from packages it has nothing to do with. The spec says other packages stay unchanged. The description discloses this and asks you to accept it or have the lock file redone. Tests pass and no package version changed.",
-      "suggestion": "Redo the lock file from the default branch with a pnpm version that keeps the `libc` fields, so only the semver entries are added. A person can instead dismiss this and accept the loss.",
-      "status": "open",
-      "evidence": "diff.patch removes many `libc: [glibc]` and `libc: [musl]` lines, for example under '@​img/sharp-linux-x64@​0.35.5' and '@​rolldown/binding-linux-x64-gnu@​1.2.13'. Spec Non-goals: 'No change to other packages the project already uses.' pr.md: 'The lock file no longer says which C library some Linux packages need.'",
-      "raisedRound": 1
+      "body": "This is repaired. The lock file keeps its notes on which C library each Linux package needs. The change now only adds entries for the new packages.",
+      "status": "fixed",
+      "evidence": "zforge-work/review/diff.patch removes no line from pnpm-lock.yaml; `libc: [glibc]` and `libc: [musl]` are present, for example at pnpm-lock.yaml:618 and :654.",
+      "raisedRound": 1,
+      "closedRound": 2,
+      "closedBy": "fix"
     }
   ],
-  "bodyOnly": [],
   "e2e": {
     "passed": 2,
     "failed": 0
   },
-  "green": false,
+  "green": true,
   "history": [
     {
       "round": 1,
@@ -41,6 +41,19 @@
         "low": 0,
         "decision": 0
       }
+    },
+    {
+      "round": 2,
+      "codeSig": "87cdf5cd3b981a72c27e73ddc881bf4d981b7242db399d818ab5f04003f4e2bd",
+      "at": "2027-01-01T16:48:59.865Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
     }
   ],
   "criteria": [
@@ -53,7 +66,7 @@
     {
       "criterion": 2,
       "verdict": "met",
-      "evidence": "Requires false for 1.3.0 against 1.3.0. The test asserts false and passed.",
+      "evidence": "Requires false for 1.3.0 against 1.3.0. The test asserts false and zforge's run passed.",
       "by": "test"
     },
     {
@@ -72,7 +85,7 @@
     {
       "criterion": 5,
       "verdict": "met",
-      "evidence": "The lock file records specifier 7.3.7 and @​types/semver ^7.7.1, matching package.json. The PR Tests workflow installs with --frozen-lockfile, and the run facts report CI green.",
+      "evidence": "The lock file records semver 7.3.7 and @​types/semver ^7.7.1, matching package.json. .github/workflows/pr.yml:40 installs with --frozen-lockfile, and the run facts report CI green.",
       "by": "code",
       "why": "Only a frozen install runs it, and no command allowed in this review can run one."
     },
@@ -83,14 +96,10 @@
       "by": "test"
     }
   ],
-  "prSha": "e1ef8e4390d407ec7278f490883673460e4aca5307b842994e037c10219aaec2",
   "load": {
     "needed": false,
     "why": "Adds a pure comparison helper that nothing calls yet; no writes, locks or shared state."
   },
-  "inputsSha": "381c60f4f3c6c7f1552376dae7f7c10f97cc656ab69cc3810e532f08528fdf47",
-  "fixNoop": {
-    "codeSig": "56cfc012e42807ec97f09bbd7cfd0fd1d6c9f307d5a9c90f0845f6d5f1208b09",
-    "at": "2027-01-01T15:25:08.599Z"
-  }
+  "prSha": "39432d310708f31fdef6e5cecf352b870d29715083b2fc6c9fbb99ca0d0a5a31",
+  "inputsSha": "381c60f4f3c6c7f1552376dae7f7c10f97cc656ab69cc3810e532f08528fdf47"
 }

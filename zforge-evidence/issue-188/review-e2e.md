@@ -1,9 +1,8 @@
 # End to end, issue-188
 
-Nothing in the worker or frontend calls the new helper, so no criterion can be tried on the running app.
-The app checks only confirm that it still starts and serves its front page.
+Nothing in the app calls the new helper, so no criterion can be reached through it. The app was only checked for being unchanged for users.
 
-- `GET /`: 200 with the editor page. Pass.
-- Screenshot of `/` (`review-e2e-1.png`): the page renders as normal. Pass.
-
-Criteria 1, 2, 3 and 6 are shown by unit tests. Criteria 4 and 5 are shown by reading the files.
+- Smoke check, `GET /`: pass (200).
+- Smoke check, screenshot of `/`: pass (`review-e2e-1.png`, page renders normally).
+- Criteria 1, 2, 3, 6: not reachable live; shown by zforge's test run.
+- Criteria 4, 5: not reachable live; shown by reading the configuration and lock file.
