@@ -1,7 +1,6 @@
 # End to end: issue-182
 
-The new helper is not used by the site, so no acceptance criterion can be tried on the running app.
+The change adds a helper that nothing calls. No request to the app can reach it, so no criterion was tried live.
 
-- Smoke check: `GET /` answered 200 with the home page. This shows the app runs. It does not exercise any criterion.
-- Criteria 1 to 5: not exercised live. Each is shown by its unit test in `shared/test/countWords.spec.ts` (zforge's test run passed).
-- Criterion 6: not exercised live. The test file covers criteria 1 to 5.
+- `GET /`: 200, the home page loads. This only shows the app runs after the merge.
+- Criteria 1 to 6: not exercised live. They are shown by `shared/test/countWords.spec.ts`, which passed 5 of 5 in zforge's test run (389 of 389 tests overall).

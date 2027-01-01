@@ -1,7 +1,7 @@
 {
-  "round": 1,
-  "codeSig": "dd0fd8fd0b2ca9c00038d52c2cbcb6952aa6d140eecd50358940d7256f567e14",
-  "at": "2027-01-01T08:36:29.166Z",
+  "round": 2,
+  "codeSig": "c3ede1a5ac7bf95fb8cadc02d892625898409f7895932bbce21ce8e064f0a544",
+  "at": "2027-01-01T09:02:56.959Z",
   "depth": "balanced",
   "restarts": 0,
   "findings": [],
@@ -16,6 +16,19 @@
       "round": 1,
       "codeSig": "dd0fd8fd0b2ca9c00038d52c2cbcb6952aa6d140eecd50358940d7256f567e14",
       "at": "2027-01-01T08:36:29.166Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    },
+    {
+      "round": 2,
+      "codeSig": "c3ede1a5ac7bf95fb8cadc02d892625898409f7895932bbce21ce8e064f0a544",
+      "at": "2027-01-01T09:02:56.959Z",
       "open": [],
       "serious": [],
       "counts": {
@@ -68,6 +81,6 @@
     "needed": false,
     "why": "adds a pure text-counting helper that nothing calls; no shared state and no writes"
   },
-  "prSha": "b564b2ff2ba9f224debcb8a15c4ff3be612f4aead682274f5d232c582ef0d452",
+  "prSha": "e3270dafb6dfe948857c57d6a7b02df2240d3805db5c27c648305db7fa2a6ffa",
   "inputsSha": "7f5f29d15ee5a689ab21a4a833231dc109a69c4975b640245349e539497aa24f"
 }
