@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "scannedTip": "5a9ac0a760deadf2a3ad1692f14bcea01130bce2",
+  "base": "5148e3b2aeeceb855c73d8c95a6b5a871e819170",
+  "commits": 19,
+  "failed": null,
+  "fixRounds": 1,
+  "readTo": 8277569015,
+  "keys": [
+    {
+      "id": "leak-ac2d5f",
+      "kind": "private-key",
+      "title": "Private Key",
+      "confidence": "high",
+      "commit": "bfd009c98f9075f462b5415443769191ec7652cd",
+      "file": "shared/test/fixtures/sample-key.pem",
+      "line": 1,
+      "inTip": false,
+      "state": "allowed",
+      "allowed": {
+        "by": "iAveshh",
+        "at": "2027-01-01T09:04:41Z",
+        "reason": "made up for the trial of the key scan, never used anywhere",
+        "comment": 8277569015
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "round": 1,
+  "codeSig": "e294e6bdf9ea72d08fff5394b5b5e28f5b587c984c1fb14ae9828f13bb3c8252",
+  "at": "2027-01-01T09:13:45.955Z",
+  "depth": "balanced",
+  "restarts": 0,
+  "findings": [],
+  "bodyOnly": [],
+  "e2e": {
+    "passed": 1,
+    "failed": 0
+  },
+  "green": true,
+  "history": [
+    {
+      "round": 1,
+      "codeSig": "e294e6bdf9ea72d08fff5394b5b5e28f5b587c984c1fb14ae9828f13bb3c8252",
+      "at": "2027-01-01T09:13:45.955Z",
+      "open": [],
+      "serious": [],
+      "counts": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "decision": 0
+      }
+    }
+  ],
+  "criteria": [
+    {
+      "criterion": 1,
+      "verdict": "met",
+      "evidence": "Requires an empty result for empty input. The test asserts exactly that (line 38) and zforge's run passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 2,
+      "verdict": "met",
+      "evidence": "A 36-character token must become ghp_***. The test asserts it (line 42); the pattern at shared/maskTokens.ts:11 does it.",
+      "by": "test"
+    },
+    {
+      "criterion": 3,
+      "verdict": "met",
+      "evidence": "Surrounding text must stay. The test expects key=ghp_***; done (line 46) and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 4,
+      "verdict": "met",
+      "evidence": "All tokens must be masked. The test covers separate and back-to-back tokens (lines 50-51) and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 5,
+      "verdict": "met",
+      "evidence": "35 or fewer characters must stay. The test asserts a 35-character one is unchanged (lines 74-75); the pattern needs 36.",
+      "by": "test"
+    },
+    {
+      "criterion": 6,
+      "verdict": "met",
+      "evidence": "A longer run must become one ghp_***. The test asserts it for 40 characters (line 78) and passed.",
+      "by": "test"
+    },
+    {
+      "criterion": 7,
+      "verdict": "met",
+      "evidence": "Tests in shared/test/ cover criteria 1-6 with invented random tokens of 36 characters, built when run (lines 26-34). All 11 passed.",
+      "by": "test"
+    }
+  ],
+  "load": {
+    "needed": false,
+    "why": "adds a pure text helper that nothing in the app calls; it stores and shares nothing"
+  },
+  "prSha": "12b0b0e40506dd1e0c7dfc798e58c4a3d3a131325acaee263035cda27fbbc774",
+  "inputsSha": "a4917d77afdf51347e50c662a2fc1d00a74a5d26d5110eb34dbdd52830f9c816"
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "pre-design",
+    "source": "advisor",
+    "advisorError": "no advisor tool in this harness (advisor.enabled is false)",
+    "summary": "",
+    "at": "2027-01-01T08:19:30.132Z"
+  },
+  {
+    "id": "pre-design",
+    "source": "reviewer-subagent",
+    "summary": "No missing items, no docs or tests become wrong. Concerns: the longer-run rule goes beyond the ticket; rollback should mention history. Spec now says the ticket is silent on longer runs (kept as open question with a default) and that only a history rewrite removes test tokens. The claim that the next-prefix lookahead is redundant was not taken: a greedy run would consume the start of a back to back token.",
+    "at": "2027-01-01T08:20:15.854Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "post-plan",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness (advisor.enabled is false).",
+    "summary": "",
+    "at": "2027-01-01T08:25:15.499Z"
+  },
+  {
+    "id": "post-plan",
+    "source": "reviewer-subagent",
+    "summary": "Plan covers criteria 1 to 7, tests first, token lengths correct, no existing test breaks. Non-blocking gap: lower-case prefix and preceding characters untested; added two tests for these.",
+    "at": "2027-01-01T08:25:35.570Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness.",
+    "summary": "",
+    "at": "2027-01-01T08:59:39.025Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Code is sound against the spec locally. The fix for a rare criterion 2 gap may not be on the pull request because the push was rejected; confirm the branch holds it before merging. Test tokens are built at run time, unlike the spec; disclosed and reasonable. The reviewer could not inspect git.",
+    "at": "2027-01-01T09:00:05.626Z",
+    "verdict": "concerns"
+  },
+  {
+    "id": "pre-done",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness.",
+    "summary": "",
+    "at": "2027-01-01T09:09:11.389Z"
+  },
+  {
+    "id": "pre-done",
+    "source": "reviewer-subagent",
+    "summary": "Complete and safe for human review. Criteria 1 to 6 met and tested, no whole token in the test file, the ghp gap is fixed. Approver should note that test tokens are built at run time unlike the spec, and that an allowed made-up sample key is in branch history. An ambiguous ghp plus underscore input is a non-blocking edge case. The reviewer read files only and did not run git or tests.",
+    "at": "2027-01-01T09:09:33.921Z",
+    "verdict": "approve"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "advisor",
+    "advisorError": "No advisor tool is available in this harness.",
+    "summary": "",
+    "at": "2027-01-01T09:10:03.397Z"
+  },
+  {
+    "id": "pre-deploy",
+    "source": "reviewer-subagent",
+    "summary": "Evidence is enough and nothing about the deploy itself is irreversible: two new files, nothing imports the helper, a revert undoes it. For the approver: a made-up allowed sample key is in branch history and a squash merge keeps it out of main. Test tokens are built at run time, unlike the spec. The reviewer read files only and did not run git or tests.",
+    "at": "2027-01-01T09:10:04.208Z",
+    "verdict": "approve"
+  }
+]
