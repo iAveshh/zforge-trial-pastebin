@@ -17,7 +17,7 @@ stack:
   buildCommand: npm run check:factory
   formatCommand: npm run fmt
   # Dependency install, run by the workflow's trusted deps step with NO secrets (install scripts run repo code).
-  installCommand: npx --yes pnpm@10 install --frozen-lockfile
+  installCommand: npx --yes pnpm@10 install
 codeHost:
   kind: github
   defaultBranch: "goshujin"
