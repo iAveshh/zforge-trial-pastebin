@@ -12,8 +12,8 @@
       "file": "pnpm-lock.yaml",
       "title": "Linux installs may download extra files, because unrelated platform markers were removed",
       "body": "A Linux install may now fetch builds meant for a different kind of Linux. That can make installs slower and larger. The ticket only asks for one new package. The change also drops the markers that tell the two kinds apart, for many unrelated packages. The pull request description admits this, but nobody checked the effect.",
-      "status": "open",
       "suggestion": "Restore the removed `libc:` lines, so the lock file differs from the default branch only by the `ms` and `@types/ms` entries. Write it with a pnpm version that keeps these lines. A person may need to run that install.",
+      "status": "open",
       "evidence": "diff of pnpm-lock.yaml removes `libc: [glibc]` and `libc: [musl]` lines from the @​img/sharp, @​rolldown, @​tailwindcss/oxide and lightningcss Linux entries, e.g. hunk @​@​ -609,105 +615,89 @​@​. None of these relates to `ms`. pr.md: \"The lock file also lost some platform hints for other packages.\"",
       "raisedRound": 1
     }
@@ -88,10 +88,14 @@
       "by": "test"
     }
   ],
+  "prSha": "98cf448a18fe0b30d231314b939ebc8795380dd777e6b8ea1158507bb02cfc24",
   "load": {
     "needed": false,
     "why": "adds a pure helper that nothing calls yet; no shared state or writes"
   },
-  "prSha": "98cf448a18fe0b30d231314b939ebc8795380dd777e6b8ea1158507bb02cfc24",
-  "inputsSha": "b0ab1a569bd474762aa93efe54653315ed6f9307d4619f8a9175cc9b36fb5edc"
+  "inputsSha": "b0ab1a569bd474762aa93efe54653315ed6f9307d4619f8a9175cc9b36fb5edc",
+  "fixNoop": {
+    "codeSig": "80f6c4d02fbef93b3bd35d085b6c24bf34f242c6ae0ee382aa60d1770b40f82f",
+    "at": "2027-01-01T14:42:26.176Z"
+  }
 }
