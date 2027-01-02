@@ -140,7 +140,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
-          ZFORGE_PRELUDE: 8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472
+          ZFORGE_PRELUDE: 3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -267,7 +267,7 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
 
@@ -459,7 +459,7 @@ jobs:
               head+="$line"$'\n'
               if [[ "$rest" == *$'\n'* ]]; then rest="${rest#*$'\n'}"; else rest=""; fi
             done
-            printf '%s%s' "$head" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+            printf '%s%s' "$head" '<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**'
             [ -z "$rest" ] || printf '\n\n%s' "$rest"
           }
           post_why() {
@@ -546,7 +546,7 @@ jobs:
             case "$K" in merge | merge-off) echo "ZFORGE_MERGE_RUN=1" >> "$GITHUB_ENV" ;; esac
           fi
           if [ "$EVENT_NAME" = issues ]; then
-            G="$(mktemp -d "$RUNNER_TEMP/guard.XXXXXX")" ZL='<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+            G="$(mktemp -d "$RUNNER_TEMP/guard.XXXXXX")" ZL='<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**'
             ST="$(node $RUNNER_TEMP/zforge-trusted.mjs ticket starter --repo "$GITHUB_REPOSITORY" --login "${SENDER_LOGIN:-}" --out "$G/s")" || ST=failed
             if [ "$ST" != go ]; then
               if [ "$ST" != stop ] || [ ! -s "$G/s" ]; then
@@ -651,7 +651,7 @@ jobs:
           [ -n "$N" ] || N="$(gh pr list --head "zforge/$GATE_CHANGE" --json number,isCrossRepository --jq 'map(select(.isCrossRepository|not))[0].number')"
           if [[ "$N" =~ ^[0-9]+$ ]]; then
             gh issue comment "$N" --body "<!-- zforge:stopped -->
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: a step that prepares the job failed, before zforge reached this change.**
 
@@ -751,7 +751,7 @@ jobs:
               LAST="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ZFORGE_PR/comments?per_page=100" --jq '[.[] | select(.user.login == "github-actions[bot]" or .user.id == '"$APP"')] | last | .body // ""' 2> /dev/null)" || LAST=""
               case "$LAST" in
                 *"<!-- zforge:jira-stop $R -->"*) ;;
-                *) printf '%s\n' "<!-- zforge:jira-stop $R -->" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**' '' "**zforge stopped: the Jira ticket $ZFORGE_CHANGE_ID does not let the run go on.**
+                *) printf '%s\n' "<!-- zforge:jira-stop $R -->" '<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**' '' "**zforge stopped: the Jira ticket $ZFORGE_CHANGE_ID does not let the run go on.**
 
           > [!WARNING]
           > **What to do:** fix the reason given below, then comment \`/zforge\` to try again.
@@ -827,7 +827,7 @@ jobs:
               head+="$line"$'\n'
               if [[ "$rest" == *$'\n'* ]]; then rest="${rest#*$'\n'}"; else rest=""; fi
             done
-            printf '%s%s' "$head" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+            printf '%s%s' "$head" '<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**'
             [ -z "$rest" ] || printf '\n\n%s' "$rest"
           }
           post_why() {
@@ -943,7 +943,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1016,7 +1016,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -1138,7 +1138,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -2230,7 +2230,7 @@ jobs:
             local own
             own="$(own_sha)" || return 1
             [ -n "$own" ] || return 0
-            local t="Zforge change $ID" b=(--body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+            local t="Zforge change $ID" b=(--body "<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           Zforge change $ID${ISSUE:+ for #$ISSUE}. Tier: $TIER. Evidence: zforge-evidence/$ID/.")
             if pr_text "$STAGE"; then t="$(cat "$PRT/t")" && b=(--body-file "$PRT/b"); fi
@@ -3109,7 +3109,12 @@ jobs:
             if [ "$STAGE" = "$LAST" ] && ! fmt_reverify; then
               echo "::error::stage $STAGE repeated without progress"
               node -e 'const E=process.env;const S=Object.entries(E).filter(([k,v])=>v&&v.length>=4&&(/TOKEN|KEY|SECRET|PASSWORD/.test(k)||k===E.ZFORGE_CREDENTIAL_ENV)).flatMap((e)=>[e[1],JSON.stringify(e[1]).slice(1,-1)]);const red=(t)=>{const m=[];for(const v of S)for(let i=t.indexOf(v);i>=0;i=t.indexOf(v,i+1))m.push([i,i+v.length]);m.sort((a,b)=>a[0]-b[0]);let o="",at=0;for(const [a,b] of m){if(b<=at)continue;if(a>=at)o+=t.slice(at,a)+"[REDACTED]";at=b}return o+t.slice(at)};const say=(s)=>console.log("agent: "+red(String(s)).replace(/##\[|::|[\u0000-\u001f]/g," ").slice(0,300));const t=require("fs").readFileSync(process.argv[1],"utf8");let o;try{o=[JSON.parse(t)]}catch{o=t.split("\n").map((l)=>{try{return JSON.parse(l)}catch{return null}})}o=o.filter((x)=>x&&typeof x==="object"&&!Array.isArray(x));const what=(i)=>i?i.command||i.path||i.filePath||i.file_path||i.name||JSON.stringify(i):"";const c=[];let last="";for(const x of o){const p=x.part;if(x.type==="tool_use"&&p&&p.state)c.push(p.tool+" "+p.state.status+" "+what(p.state.input)+(p.state.error?" -> "+p.state.error:""));if(x.type==="text"&&p&&p.text)last=p.text;for(const d of x.permission_denials||[])c.push(d.tool_name+" refused "+what(d.tool_input));if(typeof x.result==="string")last=x.result}for(const l of c.slice(-40))say(l);say("said: "+(last||"nothing"))' "$LAST_RESULT" 2> /dev/null || echo "agent: no readable output"
-              [ -n "${SAID:-}" ] || stopped "the last step made no progress while $(step_words $STAGE)" "open the [run log]($RUN_URL) to see why, then try again." "Step \`$STAGE\` did not advance after a run. To try again, comment \`/zforge\` on the pull request. Before there is one, remove the label \`zforge\` from the issue and add it again."
+              ANSWER_HOW=""
+              case "$STAGE:$FACTS" in
+                verify:*'"aiFirstReviewAt":'*) ANSWER_HOW=' If the agent asked something above, answer with `/zforge fix <answer>` on the pull request.' ;;
+                build:* | verify:*) ANSWER_HOW=' If the agent asked something above, first answer in a comment on the pull request.' ;;
+              esac
+              [ -n "${SAID:-}" ] || stopped "the last step made no progress while $(step_words $STAGE)" "open the [run log]($RUN_URL) to see why, then try again." "Step \`$STAGE\` did not advance after a run.$ANSWER_HOW To try again, comment \`/zforge\` on the pull request. Before there is one, remove the label \`zforge\` from the issue and add it again."
               FAILED=1
               break
             fi
@@ -3252,7 +3257,7 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
           ZFORGE_COMMANDS: 21fb1fd3dcdfaa9255530d25413e6a16a6b60ce6ae9b369846adf65109fb8bef
-          ZFORGE_PRELUDE: 8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472
+          ZFORGE_PRELUDE: 3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
@@ -3378,7 +3383,7 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
 
@@ -3527,7 +3532,7 @@ jobs:
               head+="$line"$'\n'
               if [[ "$rest" == *$'\n'* ]]; then rest="${rest#*$'\n'}"; else rest=""; fi
             done
-            printf '%s%s' "$head" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+            printf '%s%s' "$head" '<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**'
             [ -z "$rest" ] || printf '\n\n%s' "$rest"
           }
           post_why() {
@@ -3614,7 +3619,7 @@ jobs:
             case "$K" in merge | merge-off) echo "ZFORGE_MERGE_RUN=1" >> "$GITHUB_ENV" ;; esac
           fi
           if [ "$EVENT_NAME" = issues ]; then
-            G="$(mktemp -d "$RUNNER_TEMP/guard.XXXXXX")" ZL='<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+            G="$(mktemp -d "$RUNNER_TEMP/guard.XXXXXX")" ZL='<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**'
             ST="$(node $RUNNER_TEMP/zforge-trusted.mjs ticket starter --repo "$GITHUB_REPOSITORY" --login "${SENDER_LOGIN:-}" --out "$G/s")" || ST=failed
             if [ "$ST" != go ]; then
               if [ "$ST" != stop ] || [ ! -s "$G/s" ]; then
@@ -3719,7 +3724,7 @@ jobs:
           [ -n "$N" ] || N="$(gh pr list --head "zforge/$GATE_CHANGE" --json number,isCrossRepository --jq 'map(select(.isCrossRepository|not))[0].number')"
           if [[ "$N" =~ ^[0-9]+$ ]]; then
             gh issue comment "$N" --body "<!-- zforge:stopped -->
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: a step that prepares the job failed, before zforge reached this change.**
 
@@ -3817,7 +3822,7 @@ jobs:
               LAST="$(gh api "repos/$GITHUB_REPOSITORY/issues/$ZFORGE_PR/comments?per_page=100" --jq '[.[] | select(.user.login == "github-actions[bot]" or .user.id == '"$APP"')] | last | .body // ""' 2> /dev/null)" || LAST=""
               case "$LAST" in
                 *"<!-- zforge:jira-stop $R -->"*) ;;
-                *) printf '%s\n' "<!-- zforge:jira-stop $R -->" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**' '' "**zforge stopped: the Jira ticket $ZFORGE_CHANGE_ID does not let the run go on.**
+                *) printf '%s\n' "<!-- zforge:jira-stop $R -->" '<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**' '' "**zforge stopped: the Jira ticket $ZFORGE_CHANGE_ID does not let the run go on.**
 
           > [!WARNING]
           > **What to do:** fix the reason given below, then comment \`/zforge\` to try again.
@@ -3894,7 +3899,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4039,7 +4044,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4404,7 +4409,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4481,7 +4486,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4587,7 +4592,7 @@ jobs:
             "$ZFORGE_NODE" "$@"
           }
           FX_PRELUDE="$(cat -- "$RUNNER_TEMP/zforge-prelude.sh" 2> /dev/null)" || FX_PRELUDE=""
-          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "8cc87d7f88a42ac5ee62de1d03b7fa71d3efff895aa94e638a016010078fd472" ]; then
+          if [ "$(printf '%s' "$FX_PRELUDE" | sha256sum | cut -d' ' -f1)" != "3041ee7c611965fd8691dae375dcfbb28eee0ba8e2d8ae5399dc63924bf3e919" ]; then
             echo "::error::.zforge/prelude.sh on the default branch is missing or is not the one this workflow was rendered with; run the zforge install again and commit all its files (on a pull request: gh pr update-branch)"
             exit 1
           fi
@@ -4840,7 +4845,7 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
 
@@ -4938,7 +4943,7 @@ jobs:
           [ -n "$PR" ] || exit 0
           AGAIN=""
           if grep -q '^Zforge-Evidence-Changed:' <<< "$(fgit log -1 --format=%B "$COMMIT")"; then AGAIN=", and an approval of the spec or the plan given before may have to be given again"; fi
-          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           What was pushed during a job that did not end with success does not count as verified or reviewed. zforge checks this code again in its next run. The work stays$AGAIN." > /dev/null || echo "::warning::could not post the comment"
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
@@ -4953,7 +4958,7 @@ jobs:
           set -euo pipefail
           PR="$(gh pr list --head "zforge/$CHANGE" --state open --limit 1000 --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')"
           [ -n "$PR" ] || exit 0
-          gh pr comment "$PR" --repo "$GH_REPO" --body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          gh pr comment "$PR" --repo "$GH_REPO" --body "<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge could not take back what an unfinished job left.** The verification and the AI review shown on this change cannot be counted on.
 
@@ -5109,7 +5114,7 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
 
@@ -5207,7 +5212,7 @@ jobs:
           [ -n "$PR" ] || exit 0
           AGAIN=""
           if grep -q '^Zforge-Evidence-Changed:' <<< "$(fgit log -1 --format=%B "$COMMIT")"; then AGAIN=", and an approval of the spec or the plan given before may have to be given again"; fi
-          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           What was pushed during a job that did not end with success does not count as verified or reviewed. zforge checks this code again in its next run. The work stays$AGAIN." > /dev/null || echo "::warning::could not post the comment"
         shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
@@ -5222,7 +5227,7 @@ jobs:
           set -euo pipefail
           PR="$(gh pr list --head "zforge/$CHANGE" --state open --limit 1000 --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')"
           [ -n "$PR" ] || exit 0
-          gh pr comment "$PR" --repo "$GH_REPO" --body "<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          gh pr comment "$PR" --repo "$GH_REPO" --body "<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge could not take back what an unfinished job left.** The verification and the AI review shown on this change cannot be counted on.
 
@@ -5379,7 +5384,7 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
 
@@ -5608,7 +5613,7 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
 
@@ -5837,7 +5842,7 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
 
@@ -6069,7 +6074,7 @@ jobs:
               N="$(gh pr view "$PR_NUMBER" --json comments --jq "[.comments[].body | select(contains(\"$MARK\"))] | length" || echo 0)"
               if [ "${N:-0}" = 0 ]; then
                 gh pr comment "$PR_NUMBER" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **zforge stopped: this run still had the workflow from before zforge was installed again on \`$DEFAULT_BRANCH\`.**
 
@@ -6179,7 +6184,7 @@ jobs:
           SEEN="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[] | select(.user.login == "github-actions[bot]") | .body' || true)"
           [[ "$SEEN" != *"$MARK"* ]] || exit 0
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "$MARK
-          <img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**
+          <img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**
 
           **The merge line's job failed: merging could not be finished** (see the workflow logs).
 
