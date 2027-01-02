@@ -1,0 +1,146 @@
+name: zforge alerts
+on:
+  schedule:
+    - cron: 17 * * * *
+  workflow_dispatch: {}
+concurrency:
+  group: zforge-alerts
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  alerts-fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: zforge-alerts
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    outputs:
+      handover: ${{ steps.fetch.outputs.handover }}
+      write: ${{ steps.fetch.outputs.write }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.repository.default_branch || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: config
+        name: Take zforge.yaml and zforge from the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git show "origin/$DEFAULT_BRANCH:zforge.yaml" > "$RUNNER_TEMP/zforge.yaml"
+          git show "origin/$DEFAULT_BRANCH:.zforge/zforge.mjs" > "$RUNNER_TEMP/zforge-trusted.mjs"
+          printf 'sums=%s\n' "$(sha256sum < "$RUNNER_TEMP/zforge-trusted.mjs" | cut -c1-64) $(sha256sum < "$RUNNER_TEMP/zforge.yaml" | cut -c1-64)" >> "$GITHUB_OUTPUT"
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: gate
+        name: May this repository have tickets?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if node "$RUNNER_TEMP/zforge-trusted.mjs" alerts gate --repo "$GITHUB_REPOSITORY" --config "$RUNNER_TEMP/zforge.yaml" --root "$GITHUB_WORKSPACE"; then echo "read=true" >> "$GITHUB_OUTPUT"; fi
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: command
+        name: Run the alerts command
+        if: steps.gate.outputs.read == 'true'
+        env: {}
+        run: |
+          set -euo pipefail
+          RF_VARS=(GITHUB_ENV GITHUB_PATH GITHUB_OUTPUT GITHUB_STEP_SUMMARY)
+          declare -A RF_SNAP=()
+          rf_snap() {
+            local v p
+            for v in "${RF_VARS[@]}"; do
+              p="${!v:-}"
+              if [ -n "$p" ] && [ -f "$p" ] && [ ! -L "$p" ]; then RF_SNAP[$v]="$(cat -- "$p"; echo x)"; else RF_SNAP[$v]="x"; fi
+            done
+          }
+          rf_restore() {
+            local v p was changed=0
+            for v in "${RF_VARS[@]}"; do
+              p="${!v:-}"
+              [ -n "$p" ] || continue
+              was="${RF_SNAP[$v]-x}"
+              if [ -L "$p" ] || { [ -e "$p" ] && [ ! -f "$p" ]; }; then changed=1
+              elif [ "$v" != GITHUB_STEP_SUMMARY ] && [ "$(cat -- "$p" 2> /dev/null; echo x)" != "$was" ]; then changed=1; fi
+              rm -f -- "$p"
+              printf '%s' "${was%x}" > "$p"
+            done
+            if [ "$changed" -ne 0 ]; then echo "::warning::untrusted code wrote to the runner command files; they were restored"; fi
+            return "$changed"
+          }
+          rf_snap
+          rc=0
+          env -u GITHUB_ENV -u GITHUB_PATH -u GITHUB_OUTPUT -u GITHUB_STEP_SUMMARY -u GITHUB_STATE node "$RUNNER_TEMP/zforge-trusted.mjs" alerts command --repo "$GITHUB_REPOSITORY" --config "$RUNNER_TEMP/zforge.yaml" --root "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/zforge-alerts-command.json" || rc=$?
+          rf_restore || true
+          exit "$rc"
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: fetch
+        name: Read the alerts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMS: ${{ steps.config.outputs.sums }}
+        run: |
+          set -euo pipefail
+          if [ "$(sha256sum < "$RUNNER_TEMP/zforge-trusted.mjs" | cut -c1-64) $(sha256sum < "$RUNNER_TEMP/zforge.yaml" | cut -c1-64)" != "$SUMS" ]; then
+            echo "::error::the trusted copy of zforge or zforge.yaml changed while the alerts command ran; nothing was read"
+            exit 1
+          fi
+          GH_CONFIG_DIR="$(mktemp -d "$RUNNER_TEMP/gh.XXXXXX")"
+          export GH_CONFIG_DIR GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_NO_REPLACE_OBJECTS=1 GIT_CONFIG_COUNT=2 \
+            GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false GIT_CONFIG_KEY_1=core.hooksPath GIT_CONFIG_VALUE_1=/dev/null
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/zforge-alerts.json"
+          rc=0
+          node "$RUNNER_TEMP/zforge-trusted.mjs" alerts fetch --repo "$GITHUB_REPOSITORY" --config "$RUNNER_TEMP/zforge.yaml" --root "$GITHUB_WORKSPACE" --out "$OUT" --command-out "$RUNNER_TEMP/zforge-alerts-command.json" || rc=$?
+          if [ -f "$OUT" ]; then
+            printf 'handover=%s\n' "$(cat -- "$OUT")" >> "$GITHUB_OUTPUT"
+            if grep -qF '"write":true' "$OUT"; then echo "write=true"; else echo "write=false"; fi >> "$GITHUB_OUTPUT"
+          fi
+          exit "$rc"
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+  alerts-write:
+    needs: alerts-fetch
+    if: always() && (needs.alerts-fetch.result != 'success' || needs.alerts-fetch.outputs.write == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.repository.default_branch || github.ref_name }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - id: config
+        name: Take zforge.yaml and zforge from the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git show "origin/$DEFAULT_BRANCH:zforge.yaml" > "$RUNNER_TEMP/zforge.yaml"
+          git show "origin/$DEFAULT_BRANCH:.zforge/zforge.mjs" > "$RUNNER_TEMP/zforge-trusted.mjs"
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}
+      - id: write
+        name: Write the tickets
+        env:
+          HANDOVER: ${{ needs.alerts-fetch.outputs.handover }}
+          FETCH_RESULT: ${{ needs.alerts-fetch.result }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$HANDOVER" | node "$RUNNER_TEMP/zforge-trusted.mjs" alerts write --repo "$GITHUB_REPOSITORY" --config "$RUNNER_TEMP/zforge.yaml" --root "$GITHUB_WORKSPACE" --in - --fetch-result "$FETCH_RESULT"
+        shell: env -u BASH_ENV -u ENV bash --noprofile --norc -eo pipefail {0}

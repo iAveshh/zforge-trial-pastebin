@@ -1,5 +1,5 @@
 {
-  "cliSha256": "5a3f018e8f8b1f8f716d196d1d9ba44399d7886349cebdf190f78ca6be042b54",
+  "cliSha256": "f91bd2a6a244aad7eddab0f9c3e5275424d954ccbf8077dbc3ff286ecd9e8172",
   "files": {
     ".claude/agents/reviewer.md": "8f3f92980a04f847a4d4b922edc00470bbcf9b031b7f95814209b36d596990b1",
     ".claude/skills/zforge-build/SKILL.md": "212ee74ca98e9df3f34bdc2e46388f2149314dc548e901ac0542515be1ec2785",
@@ -11,6 +11,7 @@
     ".claude/skills/zforge-second-look/SKILL.md": "2a0b1702142d73ea4c4c75d866e40347afa87ff4fcc3a347c712859ddcdc24e9",
     ".claude/skills/zforge-verify/SKILL.md": "260e5d768a23b108aa632e329b17bd6f8c2e1e9c39ec63e13d92c1bf271e3e53",
     ".github/ISSUE_TEMPLATE/zforge-change.yml": "b186f393e7fceb505f724f9a01e029a6c4ebfa468a8739a6686577496f780e91",
+    ".github/workflows/zforge-alerts.yml": "fe98b2ccfcd47914e910b3156f19cb59d72e2e5e10a9839b558e3eef79ad8b0c",
     ".github/workflows/zforge.yml": "2d51f07b1d1fe62a6084b9491092c2a8e7ac42a5e9fac2892df0dbe25fbf762f",
     ".zforge/jira-ticket-template.md": "632816ce7ba8b0b36708bb18cf83aeb68b64539edeee850b92ce76bdc6a682ba",
     ".zforge/packs/azurite/README.md": "dc587b966b2d5c515ed96219a4c1489c75b951963b8ea75fdea5c8d1c02128ad",
