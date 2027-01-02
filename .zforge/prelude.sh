@@ -23,7 +23,7 @@ sign() {
     head+="$line"$'\n'
     if [[ "$rest" == *$'\n'* ]]; then rest="${rest#*$'\n'}"; else rest=""; fi
   done
-  printf '%s%s' "$head" '<img width=16 alt=logo src=https://raw.githubusercontent.com/iAveshh/zenith-forge/aa61f6b5992bb7e13f5fe050567738d87adcada2/docs/images/zforge-logo.png> **zforge**'
+  printf '%s%s' "$head" '<img width=16 alt=logo src=https://avatars.githubusercontent.com/in/6482198> **zforge**'
   [ -z "$rest" ] || printf '\n\n%s' "$rest"
 }
 # Posts $1 on the pull request; before it exists, on the ticket issue (change id issue-<n>) with a marker, so the reason a
